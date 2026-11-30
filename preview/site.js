@@ -1,4 +1,6 @@
-import { sections } from './projects.js';
+// The snippet asks for site.js?v=<minute>. The other files get the same stamp, so no browser or server
+// serves a copy more than a minute old, and old and new files never mix.
+const v = new URL(import.meta.url).search;
 
 const esc = s => String(s).replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -92,17 +94,20 @@ export function trim(host) {
 }
 
 async function loadSiteCSS() {
-  const res = await fetch(new URL('./site.css', import.meta.url));
+  const res = await fetch(new URL(`./site.css${v}`, import.meta.url));
   if (!res.ok) throw new Error(`site.css ${res.status}`);
   return res.text();
 }
 
+const loadProjects = async () => (await import(new URL(`./projects.js${v}`, import.meta.url))).sections;
+
 // The plain text in the snippet stays visible unless everything needed is ready.
-export async function mount(host, loadCSS = loadSiteCSS, list = sections) {
+export async function mount(host, loadCSS = loadSiteCSS, list) {
   let css, first;
   const current = () => pageFor(typeof location === 'undefined' ? '' : location.hash, list);
   try {
     css = await loadCSS();
+    list ??= await loadProjects();
     list.forEach(s => pageHTML(list, s.id));
     first = pageHTML(list, current());
   } catch { return false; }

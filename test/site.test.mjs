@@ -145,9 +145,21 @@ for (const [why, css, list] of [['the stylesheet fails', async () => { throw new
 test('snippets are identical apart from the copy, and carry no page-wide code', () => {
   const [p, l] = ['preview', 'live'].map(n => read(`../snippets/${n}.html`));
   assert.equal(p.replace('/preview/site.js', '/live/site.js'), l);
-  assert.match(p, /src="https:\/\/353hockey\.github\.io\/studio353-homepage\/preview\/site\.js"/);
-  assert.doesNotMatch(p, /<style|<link|<iframe/);
+  assert.match(p, /<script type="module">import\('https:\/\/353hockey\.github\.io\/studio353-homepage\/preview\/site\.js\?v=' \+ Math\.floor\(Date\.now\(\) \/ 60000\)\);<\/script>/);
+  assert.doesNotMatch(p, /<style|<link|<iframe|document|window|location/);
   assert.equal(p.match(/<script/g).length, 1);
+});
+test('site.css and projects.js load with the same minute stamp as site.js, so an update shows within a minute', () => {
+  const js = read('../preview/site.js');
+  assert.match(js, /const v = new URL\(import\.meta\.url\)\.search;/);
+  assert.match(js, /fetch\(new URL\(`\.\/site\.css\$\{v\}`, import\.meta\.url\)\)/);
+  assert.match(js, /import\(new URL\(`\.\/projects\.js\$\{v\}`, import\.meta\.url\)\)/);
+  assert.doesNotMatch(js, /from '\.\/projects\.js'/);
+});
+test('guard allows only the same-folder projects.js load, no other import()', () => {
+  assert.deepEqual(violations({ 'site.js': 'const v = 1; await import(new URL(`./projects.js${v}`, import.meta.url));' }), []);
+  for (const js of ["import(new URL(`https://x.y/z.js${v}`, import.meta.url))", "import(new URL(`./projects.js${v}`, 'https://x.y/'))", "import(new URL(`./other.js${v}`, import.meta.url))"])
+    assert.ok(violations({ 'site.js': js }).length >= 1, js);
 });
 test('a film is never revealed on a timer, only when it plays', () =>
   assert.doesNotMatch(read('../preview/site.js'), /setTimeout\(on/));
