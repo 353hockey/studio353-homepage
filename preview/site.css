@@ -17,7 +17,8 @@ h1:focus-visible { outline: none; }
 
 /* Landing */
 .intro { padding: 0 4vw 4vh; }
-.intro p { margin: 0; border-top: 3px solid var(--blue); border-bottom: 3px solid var(--blue); padding: 3vh 0; font-weight: 700; font-size: clamp(32px, 5.8vw, 96px); line-height: 1.05; letter-spacing: -.02em; text-transform: uppercase; }
+.intro p { margin: 0; border-top: 3px solid var(--blue); border-bottom: 3px solid var(--blue); padding: 3vh 0; font-weight: 700; font-size: clamp(32px, 4.2vw, 88px); line-height: 1.05; letter-spacing: -.02em; text-transform: uppercase; }
+.intro .name { color: #000; }
 .split { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; background: var(--blue); height: max(420px, calc(100svh - var(--above, 151px))); }
 .column { position: relative; display: grid; place-items: center; overflow: hidden; color: var(--paper); }
 .column .film[data-vimeo]::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .42); transition: background .4s; }
