@@ -231,3 +231,8 @@ test('project names and the line under them read large on the section pages', ()
   assert.match(css, /\.grid p \{ margin: 0; font: italic 21px\/1\.25 var\(--serif\); \}/);
   assert.match(css, /\.tall p \{ font-size: 18px; \}/);
 });
+test('the section name and Back read larger at the top of a section page', () => {
+  const css = read('../preview/site.css');
+  assert.match(css, /\nh1 \{ margin: 0; font-size: clamp\(28px, 3vw, 46px\);/);
+  assert.match(css, /\.bar a \{ font: italic clamp\(26px, 2.2vw, 34px\) var\(--serif\);/);
+});
