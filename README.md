@@ -10,7 +10,7 @@
 Needed: which section, a video link (or an image), title, client or artist, role, year, where a click goes, and where it goes in the order.
 
 1. `node lookup.mjs <Vimeo or YouTube link>` prints the image, whether it is vertical, and a starting title. The title is a file name more often than not, and the year is the upload year: use what the owner gave, and ask if it is missing.
-2. Instagram, TikTok and X links have no usable image. Use the Vimeo or YouTube copy for the image and keep the social link as `href`. Otherwise put a JPG (1280px on the long side, under 300 KB) in `images/` and set `still` to `https://353hockey.github.io/studio353-homepage/images/<name>.jpg`.
+2. Instagram, TikTok and X links have no usable image. Use the Vimeo or YouTube copy for the image and keep the social link as `href`. Owner photos arrive in `photos to add/` (private, not published) or attached in chat. Make a JPG from it (1280px on the long side, under 300 KB) in `images/` and set `still` to `https://353hockey.github.io/studio353-homepage/images/<name>.jpg`.
 3. Add the line to its section in `preview/projects.js`, where the owner said. The list order is the page order, and the owner sets it: never reorder on your own, and if they did not say where, ask. Every piece shows as a 4:5 tile, 4 across on desktop, 3 on tablets, 2 on phones, so any order works.
 4. `node --test test/*.test.mjs`, commit, push. Wait for GitHub Pages, then look at the page: the image loads, is not a black or blurry frame, and the click goes to the right place.
 5. Once the homepage runs on `live/`: show the preview first, and after a yes run `./promote.sh`, commit and push.
