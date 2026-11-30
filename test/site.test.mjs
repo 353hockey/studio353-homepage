@@ -213,9 +213,9 @@ test('the portfolio sits on a visible pale blue, and the landing words stay near
   assert.match(host, /background: var\(--tint\);/);
   assert.match(host, /--paper: #f9fbff;/);
 });
-test('the page tint snippet colors the page sections and the menu bar behind the links, nothing else', () => {
+test('the page tint snippet colors the page sections, the footer and the menu bar behind the links, nothing else', () => {
   const css = read('../snippets/page-tint.html');
-  assert.equal(css.trim(), '<style>main .page-section :is(.section-background, .section-border), #header .header-background-solid { background-color: #EAF1FF; }</style>');
+  assert.equal(css.trim(), '<style>:is(main, #footer-sections) .page-section :is(.section-background, .section-border), #header .header-background-solid { background-color: #EAF1FF; }</style>');
 });
 test('the landing page opens with the intro above the split, close under the menu', () => {
   const html = pageHTML(sections, 'landing');
