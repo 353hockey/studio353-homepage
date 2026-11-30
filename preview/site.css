@@ -41,9 +41,10 @@ h1 { margin: 0; font-size: clamp(22px, 2.2vw, 34px); line-height: 1.2; letter-sp
 .frame { display: block; aspect-ratio: var(--r); }
 .frame:empty, .frame img { background: var(--blue); }
 .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
-h2 { margin: 10px 0 2px; font-size: 14px; line-height: 1.25; letter-spacing: .02em; text-transform: uppercase; }
-.tall h2 { font-size: 13px; }
-.grid p { margin: 0; font: italic 17px/1.25 var(--serif); }
+h2 { margin: 12px 0 4px; font-size: 19px; line-height: 1.25; letter-spacing: .02em; text-transform: uppercase; }
+.tall h2 { font-size: 16px; }
+.grid p { margin: 0; font: italic 21px/1.25 var(--serif); }
+.tall p { font-size: 18px; }
 /* Hover, desktop only: the piece lifts. The list item stays put, so the pointer never falls off it. */
 .card { display: block; --lift: none; }
 @media (hover: hover) and (pointer: fine) {

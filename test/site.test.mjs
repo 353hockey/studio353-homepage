@@ -212,3 +212,10 @@ test('the landing page opens with the intro above the split, close under the men
   assert.match(read('../preview/site.css'), /\.intro \.name \{ color: #000; \}/);
   assert.doesNotMatch(pageHTML(sections, 'sports'), /class="intro"/);
 });
+test('project names and the line under them read large on the section pages', () => {
+  const css = read('../preview/site.css');
+  assert.match(css, /\nh2 \{ margin: 12px 0 4px; font-size: 19px;/);
+  assert.match(css, /\.tall h2 \{ font-size: 16px; \}/);
+  assert.match(css, /\.grid p \{ margin: 0; font: italic 21px\/1\.25 var\(--serif\); \}/);
+  assert.match(css, /\.tall p \{ font-size: 18px; \}/);
+});
