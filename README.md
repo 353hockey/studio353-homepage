@@ -7,7 +7,7 @@
 
 ## Adding a project
 
-Needed: which section, a video link (or an image), title, client or artist, year, where a click goes, and where it goes in the order.
+Needed: which section, a video link (or an image), title, client or artist, role, year, where a click goes, and where it goes in the order.
 
 1. `node lookup.mjs <Vimeo or YouTube link>` prints the image, whether it is vertical, and a starting title. The title is a file name more often than not, and the year is the upload year: use what the owner gave, and ask if it is missing.
 2. Instagram, TikTok and X links have no usable image. Use the Vimeo or YouTube copy for the image and keep the social link as `href`. Otherwise put a JPG (1280px on the long side, under 300 KB) in `images/` and set `still` to `https://353hockey.github.io/studio353-homepage/images/<name>.jpg`.

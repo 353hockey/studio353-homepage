@@ -22,7 +22,7 @@ function stillHTML(p) {
 }
 
 export function tileHTML(p) {
-  const body = `<span class="frame">${stillHTML(p)}</span><h2>${esc(p.title)}</h2><p>${[p.client, p.year].filter(Boolean).map(esc).join(', ')}</p>`;
+  const body = `<span class="frame">${stillHTML(p)}</span><h2>${esc(p.title)}</h2><p>${[[p.client, p.role].filter(Boolean).join(', '), p.year].filter(Boolean).map(esc).join(' – ')}</p>`;
   return `<li>${/^https:\/\//.test(p.href) ? `<a class="card" href="${esc(p.href)}" target="_blank" rel="noopener">${body}</a>` : `<div class="card">${body}</div>`}</li>`;
 }
 

@@ -239,3 +239,8 @@ test('the section name and Back read larger at the top of a section page', () =>
   assert.match(css, /\nh1 \{ margin: 0; font-size: clamp\(28px, 3vw, 46px\);/);
   assert.match(css, /\.bar a \{ font: italic clamp\(26px, 2.2vw, 34px\) var\(--serif\);/);
 });
+test('the line under a title reads client, role – year', () => {
+  assert.match(tileHTML(project({ client: 'Wareham Gatemen', role: 'DP, Director, Editor', year: 2024 })), /<p>Wareham Gatemen, DP, Director, Editor – 2024<\/p>/);
+  assert.match(tileHTML(project({ client: 'Nash Pictures', year: 2024 })), /<p>Nash Pictures – 2024<\/p>/);
+  assert.match(tileHTML(project({ client: '', role: 'Editor', year: 2025 })), /<p>Editor – 2025<\/p>/);
+});
