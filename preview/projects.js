@@ -2,15 +2,16 @@
 // film: the clip behind the word on the landing page (Vimeo number).
 // still: the project's image. Either its Vimeo thumbnail (i.vimeocdn.com/video/<still>-d_640) or a full https address.
 // To add a project, see README.md.
-// vertical: true for 9:16 work. large: true for the two big images in the first row.
-const vertical = true, large = true;
+// The list order is the page order, set by the owner. Every piece shows as a square.
+// vertical: true for 9:16 work (only used to load the right image size).
+const vertical = true;
 
 export const sections = [
   {
     id: 'sports', name: 'Sports', film: { vimeo: '1196707346', vertical },
     projects: [
-      { title: 'Cole Hutson × Chobani', client: 'BU Men’s Hockey', year: 2025, still: '2157941355-604bc38692fb094e96d1efb274fbb47865b5dadfb6048d47224b7b57f02e288b', large, href: 'https://youtu.be/sKd_z9JtFqY' },
-      { title: 'Boston Celtics × Nash Pictures', client: 'Nash Pictures', year: 2024, still: '2157972545-1a3780dd3face50ed9d677390c9301a318edc31069fab1d58dad2ca574302871', large, href: 'https://www.instagram.com/reel/C8MX-_9uyzg/' },
+      { title: 'Cole Hutson × Chobani', client: 'BU Men’s Hockey', year: 2025, still: '2157941355-604bc38692fb094e96d1efb274fbb47865b5dadfb6048d47224b7b57f02e288b', href: 'https://youtu.be/sKd_z9JtFqY' },
+      { title: 'Boston Celtics × Nash Pictures', client: 'Nash Pictures', year: 2024, still: '2157972545-1a3780dd3face50ed9d677390c9301a318edc31069fab1d58dad2ca574302871', href: 'https://www.instagram.com/reel/C8MX-_9uyzg/' },
       { title: 'Hutson × 3rd Round', client: 'Quartexx Hockey', year: 2026, still: '2162881538-b7c6cc5e28b7c2865dffc1a7485d0508c05fdeb19b94ae5f45cf54b3de598bf0', vertical, href: 'https://www.instagram.com/reels/DYk-JjvhBCS/' },
       { title: 'Lane Hutson', client: 'Quartexx Hockey', year: 2025, still: '2157745879-e41fb269abf6721addf275d3df8bebb83745e8cb1aaec117a4817ccdf052d9af', vertical, href: 'https://www.instagram.com/p/DPw3BBLkQNu/' },
       { title: 'Montréal Canadiens × NHL', client: '', year: 2025, still: '2157960198-f7b15d75042b4dea50f22173763cc6818e54212950cae9b2738144748d179429', vertical, href: 'https://www.instagram.com/p/DIuHXd5R4kL/?hl=en' },

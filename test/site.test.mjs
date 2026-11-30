@@ -62,14 +62,14 @@ test('tileHTML opens https links in a new tab and refuses others', () => {
   assert.match(tileHTML(project()), /<a class="card" href="https:\/\/x\.y\/" target="_blank" rel="noopener">/);
   assert.doesNotMatch(tileHTML(project({ href: 'javascript:alert(1)' })), /<a\b/);
 });
-test('tileHTML keeps each film in its own shape', () => {
-  assert.match(tileHTML(project({ vertical: true })), /class="tall"[\s\S]*--r:0\.5625/);
-  assert.match(tileHTML(project({ large: true })), /class="large"[\s\S]*--r:1\.7777/);
-  assert.match(tileHTML(project()), /class="wide"[\s\S]*--r:1\.7777/);
+test('every piece is a square tile, whatever the shape of the film', () => {
+  for (const p of [project({ vertical: true }), project({ large: true }), project()])
+    assert.match(tileHTML(p), /^<li><(a|div) class="card"[^>]*><span class="frame">/);
+  assert.match(read('../preview/site.css'), /\.frame \{ display: block; aspect-ratio: 1; \}/);
 });
 test('the hover area is the list item and the moving card is inside it, linked or not', () => {
-  assert.match(tileHTML(project()), /^<li class="wide"><a class="card" /);
-  assert.match(tileHTML(project({ href: '' })), /^<li class="wide"><div class="card">/);
+  assert.match(tileHTML(project()), /^<li><a class="card" /);
+  assert.match(tileHTML(project({ href: '' })), /^<li><div class="card">/);
 });
 test('the hover effect is for real pointers only', () => {
   const css = read('../preview/site.css');
@@ -125,8 +125,13 @@ test('an image can also be a full address, such as YouTube or our own images fol
   assert.doesNotMatch(html, /srcset|vimeocdn/);
   assert.match(tileHTML(project({})), /src="https:\/\/i\.vimeocdn\.com\/video\/[^>]* srcset="[^>]* sizes="/);
 });
-test('shapes never share a row, however many of each there are', () =>
-  assert.match(read('../preview/site.css'), /\.large \+ :not\(\.large\), \.wide \+ :not\(\.wide\), \.tall \+ :not\(\.tall\) \{ grid-column-start: 1; \}/));
+test('the grid is 4 across on desktop, 3 on tablets, 2 on phones, in list order', () => {
+  const css = read('../preview/site.css');
+  assert.match(css, /\.grid \{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat\(4, 1fr\);/);
+  assert.match(css, /@media \(max-width: 1000px\) \{ \.grid \{ grid-template-columns: repeat\(3, 1fr\); \} \}/);
+  assert.match(css, /\.grid \{ grid-template-columns: repeat\(2, 1fr\); gap: 28px 12px; \}/);
+  assert.doesNotMatch(css, /\.large|\.wide|\.tall|grid-column/);
+});
 test('lookup turns a video link into what the list needs', () => {
   const vimeo = { title: 'V', width: 240, height: 426, upload_date: '2026-05-29 10:50:05', thumbnail_url: `https://i.vimeocdn.com/video/12-${'a'.repeat(64)}-d_200x150?region=us` };
   assert.deepEqual(fromVimeo(vimeo), { title: 'V', year: 2026, still: `12-${'a'.repeat(64)}`, vertical: true });
@@ -227,9 +232,7 @@ test('the landing page opens with the intro above the split, close under the men
 test('project names and the line under them read large on the section pages', () => {
   const css = read('../preview/site.css');
   assert.match(css, /\nh2 \{ margin: 12px 0 4px; font-size: 19px;/);
-  assert.match(css, /\.tall h2 \{ font-size: 16px; \}/);
   assert.match(css, /\.grid p \{ margin: 0; font: italic 21px\/1\.25 var\(--serif\); \}/);
-  assert.match(css, /\.tall p \{ font-size: 18px; \}/);
 });
 test('the section name and Back read larger at the top of a section page', () => {
   const css = read('../preview/site.css');

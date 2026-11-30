@@ -9,23 +9,21 @@ const filmHTML = p => `<span class="film" style="--r:${ratio(p)}"${p.vimeo ? ` d
 
 const FADE = 500; // Milliseconds. Matches .arriving and .leaving in site.css.
 
-// Image widths on screen, matching the grid in site.css.
+// Image widths needed to fill a square tile (4, 3 or 2 across, as in site.css). A landscape still is cropped at the sides, so it needs to be wider.
 const SIZES = {
-  large: '(max-width: 767px) 92vw, 46vw',
-  wide: '(max-width: 767px) 92vw, 30vw',
-  tall: '(max-width: 767px) 45vw, (max-width: 1000px) 30vw, 15vw',
+  square: '(max-width: 767px) 46vw, (max-width: 1000px) 31vw, 23vw',
+  landscape: '(max-width: 767px) 82vw, (max-width: 1000px) 55vw, 41vw',
 };
-function stillHTML(p, shape) {
+function stillHTML(p) {
   if (!p.still) return '';
   if (p.still.startsWith('https://')) return `<img alt="" loading="lazy" decoding="async" src="${esc(p.still)}">`;
   const url = w => `https://i.vimeocdn.com/video/${esc(p.still)}-d_${w}`;
-  return `<img alt="" loading="lazy" decoding="async" src="${url(640)}" srcset="${[320, 640, 960, 1280].map(w => `${url(w)} ${w}w`).join(', ')}" sizes="${SIZES[shape]}">`;
+  return `<img alt="" loading="lazy" decoding="async" src="${url(640)}" srcset="${[320, 640, 960, 1280].map(w => `${url(w)} ${w}w`).join(', ')}" sizes="${SIZES[p.vertical ? 'square' : 'landscape']}">`;
 }
 
 export function tileHTML(p) {
-  const shape = p.vertical ? 'tall' : p.large ? 'large' : 'wide';
-  const body = `<span class="frame" style="--r:${ratio(p)}">${stillHTML(p, shape)}</span><h2>${esc(p.title)}</h2><p>${[p.client, p.year].filter(Boolean).map(esc).join(', ')}</p>`;
-  return `<li class="${shape}">${/^https:\/\//.test(p.href) ? `<a class="card" href="${esc(p.href)}" target="_blank" rel="noopener">${body}</a>` : `<div class="card">${body}</div>`}</li>`;
+  const body = `<span class="frame">${stillHTML(p)}</span><h2>${esc(p.title)}</h2><p>${[p.client, p.year].filter(Boolean).map(esc).join(', ')}</p>`;
+  return `<li>${/^https:\/\//.test(p.href) ? `<a class="card" href="${esc(p.href)}" target="_blank" rel="noopener">${body}</a>` : `<div class="card">${body}</div>`}</li>`;
 }
 
 const INTRO = '<header class="intro"><p><span class="name">Alexander Gibian</span> is a NYC based director, videographer, and editor.</p></header>';

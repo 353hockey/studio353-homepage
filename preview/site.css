@@ -33,18 +33,12 @@ h1 { margin: 0; font-size: clamp(28px, 3vw, 46px); line-height: 1.2; letter-spac
 .bar a { font: italic clamp(26px, 2.2vw, 34px) var(--serif); padding: 8px 0 8px 24px; }
 .bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .none { margin: 0; padding: 48px 0; font: italic clamp(24px, 3vw, 40px) var(--serif); }
-.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 36px 16px; }
-.large { grid-column-end: span 3; }
-.wide { grid-column-end: span 2; }
-.tall { grid-column-end: span 1; }
-.large + :not(.large), .wide + :not(.wide), .tall + :not(.tall) { grid-column-start: 1; }
-.frame { display: block; aspect-ratio: var(--r); }
+.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px 16px; }
+.frame { display: block; aspect-ratio: 1; }
 .frame:empty, .frame img { background: var(--blue); }
 .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 h2 { margin: 12px 0 4px; font-size: 19px; line-height: 1.25; letter-spacing: .02em; text-transform: uppercase; }
-.tall h2 { font-size: 16px; }
 .grid p { margin: 0; font: italic 21px/1.25 var(--serif); }
-.tall p { font-size: 18px; }
 /* Hover, desktop only: the piece lifts. The list item stays put, so the pointer never falls off it. */
 .card { display: block; --lift: none; }
 @media (hover: hover) and (pointer: fine) {
@@ -56,14 +50,14 @@ h2 { margin: 12px 0 4px; font-size: 19px; line-height: 1.25; letter-spacing: .02
 }
 .grid a:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
-@media (max-width: 1000px) { .tall { grid-column-end: span 2; } }
+@media (max-width: 1000px) { .grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 767px) {
   .split { grid-template-columns: 1fr; grid-auto-rows: 1fr; }
   .intro { padding-bottom: 3vh; }
   .intro p { font-size: clamp(28px, 8.5vw, 56px); }
-  .large, .wide { grid-column-end: span 6; }
-  .tall { grid-column-end: span 3; }
-  .grid { gap: 28px 12px; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 28px 12px; }
+  h2 { font-size: 16px; }
+  .grid p { font-size: 18px; }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) { .card { --lift: translateY(-12px) scale(1.02); } .column:hover .film { transform: scale(1.04); } .column:hover .word { transform: scale(1.18); } }
 @media (prefers-reduced-motion: reduce) { .film iframe, .film::after, .film, .word, .card { transition: none; } .arriving, .leaving { animation: none; } }
