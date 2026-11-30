@@ -201,7 +201,7 @@ test('the portfolio sits on a visible pale blue, and the landing words stay near
   assert.match(host, /background: var\(--tint\);/);
   assert.match(host, /--paper: #f9fbff;/);
 });
-test('the page tint snippet colors the page sections only, never the menu or footer', () => {
+test('the page tint snippet colors the page sections and the menu bar behind the links, nothing else', () => {
   const css = read('../snippets/page-tint.html');
-  assert.equal(css.trim(), '<style>main .page-section :is(.section-background, .section-border) { background-color: #EAF1FF; }</style>');
+  assert.equal(css.trim(), '<style>main .page-section :is(.section-background, .section-border), #header .header-background-solid { background-color: #EAF1FF; }</style>');
 });
