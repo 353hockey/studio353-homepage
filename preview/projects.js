@@ -11,6 +11,7 @@ export const sections = [
     id: 'sports', name: 'Sports', film: { vimeo: '1196707346', vertical },
     projects: [
       { title: 'Montréal Canadiens', client: 'National Hockey League', role: 'Editor', year: 2025, still: '2157960198-f7b15d75042b4dea50f22173763cc6818e54212950cae9b2738144748d179429', vertical, href: 'https://www.instagram.com/p/DIuHXd5R4kL/?hl=en' },
+      { title: 'Boston University Hockey', client: 'BU Men’s Hockey', role: 'Editor, Director', year: 2026, still: '2232359694-5908436252b7d8af30ac9364c387068fd9dc89f06c8330c3db8ae4c9fedc3bca', href: 'https://vimeo.com/1251476486' },
       { title: 'Carter Meyer', client: 'BU Men’s Hockey', role: 'Editor', year: 2025, still: '2157945583-81e5277705dda6c7916b3a576a1c360206f4036827fb3f92b424cc46dfc1db90', href: 'https://www.instagram.com/p/DNG1DGLuJoq/' },
       { title: 'Lane Hutson', client: 'Quartexx Hockey', role: 'Editor', year: 2026, still: '2162881538-b7c6cc5e28b7c2865dffc1a7485d0508c05fdeb19b94ae5f45cf54b3de598bf0', vertical, href: 'https://www.instagram.com/reels/DYk-JjvhBCS/' },
       { title: 'Jacob Fowler', client: 'Quartexx Hockey', role: 'Editor', year: 2025, still: '2157935930-3436182f5080f3a3f1c2b3b026685f5a579f405462848149fa94dba41a3c0774', vertical, href: 'https://www.instagram.com/reel/DSpvDtTAJSd/' },
