@@ -26,7 +26,7 @@ export function tileHTML(p) {
   return `<li class="${shape}">${/^https:\/\//.test(p.href) ? `<a class="card" href="${esc(p.href)}" target="_blank" rel="noopener">${body}</a>` : `<div class="card">${body}</div>`}</li>`;
 }
 
-const INTRO = '<header class="intro"><p>Alexander Gibian directs, shoots, and edits for <em>Athletes and Artists.</em></p><p class="city">New York City.</p></header>';
+const INTRO = '<header class="intro"><p>Alexander Gibian is a NYC based director, videographer, and editor.</p></header>';
 
 export const pageFor = (hash, list) => (list.some(s => `#${s.id}` === hash) ? hash.slice(1) : 'landing');
 

@@ -205,9 +205,9 @@ test('the page tint snippet colors the page sections and the menu bar behind the
   const css = read('../snippets/page-tint.html');
   assert.equal(css.trim(), '<style>main .page-section :is(.section-background, .section-border), #header .header-background-solid { background-color: #EAF1FF; }</style>');
 });
-test('the landing page opens with the intro, minus brands, above the split', () => {
+test('the landing page opens with the intro above the split, close under the menu', () => {
   const html = pageHTML(sections, 'landing');
-  assert.match(html, /^<header class="intro"><p>Alexander Gibian directs, shoots, and edits for <em>Athletes and Artists\.<\/em><\/p><p class="city">New York City\.<\/p><\/header><div class="split"/);
-  assert.doesNotMatch(html, /Brands/);
+  assert.match(html, /^<header class="intro"><p>Alexander Gibian is a NYC based director, videographer, and editor\.<\/p><\/header><div class="split"/);
+  assert.match(read('../preview/site.css'), /\.intro \{ padding: 0 4vw 4vh; \}/);
   assert.doesNotMatch(pageHTML(sections, 'sports'), /class="intro"/);
 });
