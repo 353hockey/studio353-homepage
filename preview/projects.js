@@ -2,7 +2,7 @@
 // film: the clip behind the word on the landing page (Vimeo number).
 // still: the project's image. Either its Vimeo thumbnail (i.vimeocdn.com/video/<still>-d_640) or a full https address.
 // To add a project, see README.md.
-// The list order is the page order, set by the owner. Every piece shows as a square.
+// The list order is the page order, set by the owner. Every piece shows as a 4:5 tile.
 // vertical: true for 9:16 work (only used to load the right image size).
 const vertical = true;
 

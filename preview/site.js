@@ -9,16 +9,16 @@ const filmHTML = p => `<span class="film" style="--r:${ratio(p)}"${p.vimeo ? ` d
 
 const FADE = 500; // Milliseconds. Matches .arriving and .leaving in site.css.
 
-// Image widths needed to fill a square tile (4, 3 or 2 across, as in site.css). A landscape still is cropped at the sides, so it needs to be wider.
+// Image widths needed to fill a 4:5 tile (4, 3 or 2 across, as in site.css). A landscape still is cropped at the sides, so it needs to be wider.
 const SIZES = {
-  square: '(max-width: 767px) 46vw, (max-width: 1000px) 31vw, 23vw',
-  landscape: '(max-width: 767px) 82vw, (max-width: 1000px) 55vw, 41vw',
+  vertical: '(max-width: 767px) 46vw, (max-width: 1000px) 31vw, 23vw',
+  landscape: '(max-width: 767px) 100vw, (max-width: 1000px) 69vw, 51vw',
 };
 function stillHTML(p) {
   if (!p.still) return '';
   if (p.still.startsWith('https://')) return `<img alt="" loading="lazy" decoding="async" src="${esc(p.still)}">`;
   const url = w => `https://i.vimeocdn.com/video/${esc(p.still)}-d_${w}`;
-  return `<img alt="" loading="lazy" decoding="async" src="${url(640)}" srcset="${[320, 640, 960, 1280].map(w => `${url(w)} ${w}w`).join(', ')}" sizes="${SIZES[p.vertical ? 'square' : 'landscape']}">`;
+  return `<img alt="" loading="lazy" decoding="async" src="${url(640)}" srcset="${[320, 640, 960, 1280].map(w => `${url(w)} ${w}w`).join(', ')}" sizes="${SIZES[p.vertical ? 'vertical' : 'landscape']}">`;
 }
 
 export function tileHTML(p) {

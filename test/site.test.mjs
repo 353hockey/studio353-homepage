@@ -62,10 +62,10 @@ test('tileHTML opens https links in a new tab and refuses others', () => {
   assert.match(tileHTML(project()), /<a class="card" href="https:\/\/x\.y\/" target="_blank" rel="noopener">/);
   assert.doesNotMatch(tileHTML(project({ href: 'javascript:alert(1)' })), /<a\b/);
 });
-test('every piece is a square tile, whatever the shape of the film', () => {
+test('every piece is a 4:5 tile, whatever the shape of the film', () => {
   for (const p of [project({ vertical: true }), project({ large: true }), project()])
     assert.match(tileHTML(p), /^<li><(a|div) class="card"[^>]*><span class="frame">/);
-  assert.match(read('../preview/site.css'), /\.frame \{ display: block; aspect-ratio: 1; \}/);
+  assert.match(read('../preview/site.css'), /\.frame \{ display: block; aspect-ratio: 4 \/ 5; \}/);
 });
 test('the hover area is the list item and the moving card is inside it, linked or not', () => {
   assert.match(tileHTML(project()), /^<li><a class="card" /);
