@@ -195,3 +195,9 @@ test('returning to the landing page never focuses a side, which would look like 
   assert.doesNotMatch(read('../preview/site.js'), /querySelector\('h1, a'\)/);
   assert.match(read('../preview/site.js'), /querySelector\('h1'\)\?\.focus/);
 });
+test('the portfolio sits on a visible pale blue, and the landing words stay near-white', () => {
+  const host = read('../preview/site.css').match(/:host \{[^}]*\}/)[0];
+  assert.match(host, /--tint: #eaf1ff;/);
+  assert.match(host, /background: var\(--tint\);/);
+  assert.match(host, /--paper: #f9fbff;/);
+});

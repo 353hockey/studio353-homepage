@@ -1,4 +1,4 @@
-:host { display: block; max-width: none; contain: layout paint; --blue: #00f; --paper: #f9fbff; --sans: "Helvetica Neue", Helvetica, Arial, sans-serif; --serif: "S353 Garamond", "EB Garamond", Garamond, Georgia, serif; background: var(--paper); color: var(--blue); font: 16px/1.25 var(--sans); letter-spacing: normal; text-align: left; text-transform: none; }
+:host { display: block; max-width: none; contain: layout paint; --blue: #00f; --paper: #f9fbff; --tint: #eaf1ff; --sans: "Helvetica Neue", Helvetica, Arial, sans-serif; --serif: "S353 Garamond", "EB Garamond", Garamond, Georgia, serif; background: var(--tint); color: var(--blue); font: 16px/1.25 var(--sans); letter-spacing: normal; text-align: left; text-transform: none; }
 * { box-sizing: border-box; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
