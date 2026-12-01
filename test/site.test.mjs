@@ -242,7 +242,7 @@ test('the landing page opens with the intro above the split, close under the men
 test('project names and the line under them read large on the section pages', () => {
   const css = read('../preview/site.css');
   assert.match(css, /\nh2 \{ margin: 12px 0 4px; font-size: 19px;/);
-  assert.match(css, /\.grid p \{ margin: 0; font: italic 21px\/1\.25 var\(--serif\); \}/);
+  assert.match(css, /\.grid p \{ margin: 0; font: italic 21px\/1\.25 var\(--serif\);/);
 });
 test('the section name and Back read larger at the top of a section page', () => {
   const css = read('../preview/site.css');
@@ -396,3 +396,10 @@ test('a song name reads upright, set off with a dash: Song – roles – year', 
 });
 test('Boston University Hockey credits Editor, Producer', () =>
   assert.equal(sections.find(s => s.id === 'sports').projects.find(p => p.title === 'Boston University Hockey').role, 'Editor, Producer'));
+test('all italic text reads in black: Back, "On the way.", credit lines and "total views"', () => {
+  const css = read('../preview/site.css');
+  for (const sel of ['.bar a', '.none', '.stat', '.grid p']) {
+    const rule = css.match(new RegExp(`(^|\\n)${sel.replace('.', '\\.')} \\{[^}]*italic[^}]*\\}`))?.[0] ?? '';
+    assert.match(rule, /color: #000;/, sel);
+  }
+});
