@@ -34,6 +34,9 @@ h1:focus-visible { outline: none; }
 h1 { margin: 0; font-size: clamp(28px, 3vw, 46px); line-height: 1.2; letter-spacing: .15em; text-transform: uppercase; }
 .bar a { font: italic clamp(26px, 2.2vw, 34px) var(--serif); padding: 8px 0 8px 24px; }
 .bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
+h2.part { margin: 0 0 20px; font-size: clamp(20px, 1.8vw, 28px); letter-spacing: .15em; }
+section.part + section.part { margin-top: 64px; }
+.part .none { padding: 0; }
 .none { margin: 0; padding: 48px 0; font: italic clamp(24px, 3vw, 40px) var(--serif); }
 .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px 16px; }
 .frame { display: block; aspect-ratio: 4 / 5; position: relative; }

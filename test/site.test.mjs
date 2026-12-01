@@ -109,7 +109,8 @@ test('work pages are images only, loaded as needed at the right size', () => {
 test('a project without an image shows a blue frame, not a broken image', () =>
   assert.doesNotMatch(tileHTML(project({ still: '' })), /<img/));
 test('every project is complete, so one can be added by editing the list alone', () => {
-  for (const { id, projects } of sections) {
+  for (const { id, projects: own, parts } of sections) {
+    const projects = parts ? parts.flatMap(part => part.projects) : own;
     for (const p of projects) {
       assert.ok(p.title && Number.isInteger(p.year), `${id}: ${p.title}`);
       assert.match(p.still, /^(\d+-[0-9a-f]{64}|https:\/\/\S+)$/, p.title);
@@ -276,3 +277,21 @@ test('a landing side can play our own silent loop, loaded the same way as the ti
 });
 test('the Sports side of the landing page plays the Boston University Hockey loop', () =>
   assert.match(sections.find(s => s.id === 'sports').film.loop, /^https:\/\/353hockey\.github\.io\/studio353-homepage\/images\/boston-university-hockey-landing\.mp4$/));
+test('a section can be split into named parts, each with its own grid, in list order', () => {
+  const list = [{ id: 'music', name: 'Music', film: null, parts: [
+    { name: 'Short Form', projects: [project({ title: 'Clip' })] },
+    { name: 'Music Videos', projects: [project({ title: 'Song' }), project({ title: 'Tune' })] }] }];
+  const html = pageHTML(list, 'music');
+  assert.deepEqual([...html.matchAll(/<h2 class="part">([^<]*)<\/h2>/g)].map(m => m[1]), ['Short Form', 'Music Videos']);
+  assert.equal(html.match(/<ul class="grid">/g).length, 2);
+  assert.ok(html.indexOf('Clip') < html.indexOf('Music Videos') && html.indexOf('Music Videos') < html.indexOf('Song'));
+  assert.match(html, /<h1 tabindex="-1">Music<\/h1><a href="#">Back<\/a>/);
+});
+test('an empty part says so under its own name', () => {
+  const html = pageHTML([{ id: 'music', name: 'Music', film: null, parts: [{ name: 'Short Form', projects: [] }, { name: 'Music Videos', projects: [] }] }], 'music');
+  assert.equal(html.match(/<p class="none">On the way\.<\/p>/g).length, 2);
+});
+test('Music is split into Short Form, then Music Videos', () =>
+  assert.deepEqual(sections.find(s => s.id === 'music').parts.map(p => p.name), ['Short Form', 'Music Videos']));
+test('a part name reads as a heading of its own, not as a project title', () =>
+  assert.match(read('../preview/site.css'), /h2\.part \{[^}]*letter-spacing: \.15em;/));

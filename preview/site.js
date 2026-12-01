@@ -42,9 +42,12 @@ export function pageHTML(list, id) {
     return `${INTRO}<div class="split" style="--n:${list.length}">${list.map(s =>
       `<a class="column" href="#${esc(s.id)}">${filmHTML(s.film ?? {})}<span class="word">${esc(s.name)}</span></a>`).join('')}</div>`;
   }
-  return `<div class="work"><div class="bar"><h1 tabindex="-1">${esc(section.name)}</h1><a href="#">Back</a></div>${
-    section.projects.length ? `<ul class="grid">${section.projects.map(tileHTML).join('')}</ul>`
-      : `<p class="none">${esc(section.name)} projects are on the way.</p>`}</div>`;
+  const grid = (projects, empty) => projects.length ? `<ul class="grid">${projects.map(tileHTML).join('')}</ul>` : `<p class="none">${empty}</p>`;
+  // A section is one grid, or named parts (Short Form, Music Videos…), each with its own grid, in list order.
+  const body = section.parts
+    ? section.parts.map(part => `<section class="part"><h2 class="part">${esc(part.name)}</h2>${grid(part.projects, 'On the way.')}</section>`).join('')
+    : grid(section.projects, `${esc(section.name)} projects are on the way.`);
+  return `<div class="work"><div class="bar"><h1 tabindex="-1">${esc(section.name)}</h1><a href="#">Back</a></div>${body}</div>`;
 }
 
 // Tile loops load when on screen and pause when off it. The still shows until one is really playing.

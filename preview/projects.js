@@ -1,4 +1,5 @@
 // The whole site's content. One section per column on the landing page; add a third to add Film.
+// A section has projects: [...], or parts: [{ name, projects: [...] }] to show named groups one after another.
 // film: the clip behind the word on the landing page: { loop: our own silent .mp4 address } or { vimeo: number }.
 // still: the project's image. Either its Vimeo thumbnail (i.vimeocdn.com/video/<still>-d_640) or a full https address.
 // To add a project, see README.md.
@@ -24,5 +25,12 @@ export const sections = [
       { title: 'Mike Matheson', client: 'Quartexx Hockey', role: 'Editor', year: 2025, still: 'https://353hockey.github.io/studio353-homepage/images/mike-matheson.jpg', vertical, loop: 'https://353hockey.github.io/studio353-homepage/images/mike-matheson-loop.mp4', href: 'https://www.instagram.com/reel/DXSXwfaksqo/' },
     ],
   },
-  { id: 'music', name: 'Music', film: null, projects: [] },
+  {
+    id: 'music', name: 'Music', film: null,
+    // Two parts, each its own grid, in this order.
+    parts: [
+      { name: 'Short Form', projects: [] },
+      { name: 'Music Videos', projects: [] },
+    ],
+  },
 ];
