@@ -308,6 +308,10 @@ test('Music Videos: Izzy MacArthur, then Ken L’Amour, with the owner’s credi
     ['Izzy MacArthur', 'Airline Tickets', 'Director, DP, Producer, Editor', 2026, 'https://drive.google.com/file/d/15V5P-ZJQCHLfVIJj9EI3rFsBfKlo6Pw8/view'],
     ['Ken L’Amour', 'I Have Questions', 'Director, DP, Producer, Editor', 2026, 'https://www.youtube.com/watch?v=QxVekb9LenA']]);
   assert.equal(videos.projects[1].still, 'https://353hockey.github.io/studio353-homepage/images/ken-lamour-i-have-questions.jpg');
+  assert.deepEqual(videos.projects.map(p => [p.still, p.loop].map(u => u.split('/').pop())), [
+    ['izzy-macarthur-airline-tickets.jpg', 'izzy-macarthur-airline-tickets.mp4'], ['ken-lamour-i-have-questions.jpg', 'ken-lamour-loop.mp4']]);
+  assert.ok(!videos.projects[0].draft, 'Izzy MacArthur is finished');
+  assert.equal(concerts.projects[0].loop, 'https://353hockey.github.io/studio353-homepage/images/fritzleschats.mp4');
   assert.deepEqual(concerts.projects.map(p => [p.title, p.href]), [['Fritzleschats', 'https://www.instagram.com/p/DduRmCEtygI/']]);
 });
 test('a part name reads as a heading of its own, not as a project title', () =>

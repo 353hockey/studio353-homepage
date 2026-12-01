@@ -45,13 +45,12 @@ export const sections = [
           ] },
       ] },
       { name: 'Music Videos', projects: [
-        // Draft until it has an image: Drive links have none to borrow.
-        { title: 'Izzy MacArthur', draft: true, client: 'Airline Tickets', role: 'Director, DP, Producer, Editor', year: 2026, still: '', href: 'https://drive.google.com/file/d/15V5P-ZJQCHLfVIJj9EI3rFsBfKlo6Pw8/view' },
-        { title: 'Ken L’Amour', client: 'I Have Questions', role: 'Director, DP, Producer, Editor', year: 2026, still: 'https://353hockey.github.io/studio353-homepage/images/ken-lamour-i-have-questions.jpg', href: 'https://www.youtube.com/watch?v=QxVekb9LenA' },
+        { title: 'Izzy MacArthur', client: 'Airline Tickets', role: 'Director, DP, Producer, Editor', year: 2026, still: 'https://353hockey.github.io/studio353-homepage/images/izzy-macarthur-airline-tickets.jpg', loop: 'https://353hockey.github.io/studio353-homepage/images/izzy-macarthur-airline-tickets.mp4', href: 'https://drive.google.com/file/d/15V5P-ZJQCHLfVIJj9EI3rFsBfKlo6Pw8/view' },
+        { title: 'Ken L’Amour', client: 'I Have Questions', role: 'Director, DP, Producer, Editor', year: 2026, still: 'https://353hockey.github.io/studio353-homepage/images/ken-lamour-i-have-questions.jpg', loop: 'https://353hockey.github.io/studio353-homepage/images/ken-lamour-loop.mp4', href: 'https://www.youtube.com/watch?v=QxVekb9LenA' },
       ] },
       { name: 'Concert Videography', projects: [
-        // Draft until it has a role, year and image.
-        { title: 'Fritzleschats', draft: true, client: '', role: '', year: null, still: '', href: 'https://www.instagram.com/p/DduRmCEtygI/' },
+        // Draft until it has a role and year.
+        { title: 'Fritzleschats', draft: true, client: '', role: '', year: null, still: 'https://353hockey.github.io/studio353-homepage/images/fritzleschats.jpg', loop: 'https://353hockey.github.io/studio353-homepage/images/fritzleschats.mp4', href: 'https://www.instagram.com/p/DduRmCEtygI/' },
       ] },
     ],
   },
