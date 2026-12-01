@@ -357,3 +357,5 @@ test('the numbers are black with the M or K in blue, shrinking to the name size 
   assert.match(css, /@media \(max-width: 767px\) \{[\s\S]*\.spread h2 \{ white-space: normal; \}/);
   assert.doesNotMatch(css, /\.web \.stat/);
 });
+test('the Music side of the landing page plays the music portfolio loop', () =>
+  assert.equal(sections.find(s => s.id === 'music').film?.loop, 'https://353hockey.github.io/studio353-homepage/images/music-landing.mp4'));

@@ -30,14 +30,14 @@ export const sections = [
     ],
   },
   {
-    id: 'music', name: 'Music', film: null,
+    id: 'music', name: 'Music', film: { loop: 'https://353hockey.github.io/studio353-homepage/images/music-landing.mp4' },
     // Two parts, each its own grid, in this order.
     parts: [
       { name: 'Short Form', projects: [
-        // Draft: real main clip; stand-in Sports clips for the five and placeholder numbers (00) to try the layout. Real clips, numbers and link to come.
+        // Draft: stand-in Sports clips and placeholder numbers (00) to try the layout. Real clips, numbers and link to come.
         // promote.sh refuses drafts.
         { title: 'Chance Emerson', draft: true, client: '', role: 'Director, DP, Editor', year: 2026, still: '', href: '',
-          loop: 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-loop.mp4',
+          loop: 'https://353hockey.github.io/studio353-homepage/images/boston-celtics-loop-2.mp4',
           stats: ['00M views', '00M likes', '00K shares'],
           web: [
             'https://353hockey.github.io/studio353-homepage/images/carter-meyer-loop.mp4',
