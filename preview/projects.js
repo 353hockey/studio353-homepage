@@ -50,6 +50,7 @@ export const sections = [
       ] },
       { name: 'Concert Videography', projects: [
         { title: 'Fritzleschats', client: 'Pet Sounds Music Festival', role: '', year: 2026, still: 'https://353hockey.github.io/studio353-homepage/images/fritzleschats.jpg', loop: 'https://353hockey.github.io/studio353-homepage/images/fritzleschats.mp4', href: 'https://www.instagram.com/p/DduRmCEtygI/' },
+        { title: 'Chance Emerson', client: 'Taiwanese Waves Music Festival', role: '', year: 2026, still: 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-taiwanese-waves.jpg', loop: 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-taiwanese-waves.mp4', href: 'https://www.instagram.com/p/DcPSEPDGYDS/?img_index=1' },
       ] },
     ],
   },

@@ -312,7 +312,7 @@ test('Music Videos: Izzy MacArthur, then Ken L’Amour, with the owner’s credi
     ['izzy-macarthur-airline-tickets.jpg', 'izzy-macarthur-airline-tickets.mp4'], ['ken-lamour-i-have-questions.jpg', 'ken-lamour-loop.mp4']]);
   assert.ok(!videos.projects[0].draft, 'Izzy MacArthur is finished');
   assert.equal(concerts.projects[0].loop, 'https://353hockey.github.io/studio353-homepage/images/fritzleschats.mp4');
-  assert.deepEqual(concerts.projects.map(p => [p.title, p.href]), [['Fritzleschats', 'https://www.instagram.com/p/DduRmCEtygI/']]);
+  assert.deepEqual([concerts.projects[0].title, concerts.projects[0].href], ['Fritzleschats', 'https://www.instagram.com/p/DduRmCEtygI/']);
   assert.match(tileHTML(concerts.projects[0]), /<h2>Fritzleschats<\/h2><p>Pet Sounds Music Festival – 2026<\/p>/);
   assert.ok(!concerts.projects[0].draft);
   assert.match(tileHTML(videos.projects[0]), /<h2>Izzy MacArthur<\/h2><p><span class="song">Airline Tickets<\/span> – Director, DP, Producer, Editor – 2026<\/p>/);
@@ -359,16 +359,16 @@ test('clips load when on screen and pause when off it, like the tiles; for less 
   assert.match(css, /\.clip video \{[^}]*opacity: 0;/);
   assert.match(css, /\.clip video\.on \{ opacity: 1; \}/);
 });
-test('on a computer the five clips sit side by side; the totals read at the name size, black with a blue M or K', () => {
+test('on a computer the five clips sit side by side; the totals read at the name size, in blue over black labels', () => {
   const css = read('../preview/site.css');
   assert.match(css, /\.clips \{ display: grid; grid-template-columns: repeat\(5, 1fr\); gap: 16px; \}/);
   assert.match(css, /\.caption \{ display: grid; grid-template-columns: repeat\(4, 1fr\);/);
   assert.match(css, /\.caption \.stats \{ grid-column: 2 \/ -1;/);
   assert.match(css, /\.spread h2 \{ white-space: nowrap; \}/, 'the name is the same size as every other piece');
   // The totals stay the same size as the name: 19px, 16px on phones.
-  assert.match(css, /\.stat b \{[^}]*font: 700 19px\/1\.25 var\(--sans\);[^}]*color: #000;/);
+  assert.match(css, /\.stat b \{[^}]*font: 700 19px\/1\.25 var\(--sans\);[^}]*color: var\(--blue\);/);
   assert.match(css, /@media \(max-width: 767px\) \{[\s\S]*\.stat b \{ font-size: 16px; \}/);
-  assert.match(css, /\.stat b i \{ font-style: normal; color: var\(--blue\); \}/);
+  assert.match(css, /\.stat b i \{ font-style: normal; \}/);
 });
 test('on phones the clips are a row to swipe through, with the totals small beside the name, as after the first tap', () => {
   const phone = read('../preview/site.css').match(/@media \(max-width: 767px\) \{[\s\S]*?\n\}/)[0];
@@ -407,4 +407,20 @@ test('on a computer the totals sit at the far right, ending in line with the las
   const css = read('../preview/site.css');
   assert.match(css, /\.caption \.stats \{ grid-column: 2 \/ -1;[^}]*padding-left: 0;[^}]*justify-content: flex-end;/);
   assert.match(css, /@media \(max-width: 767px\) \{[\s\S]*\.caption \.stats \{[^}]*justify-content: flex-start;/);
+});
+test('each Short Form clip lifts on hover like the tiles, on a real pointer only', () => {
+  const css = read('../preview/site.css');
+  const hover = css.match(/@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\n\}/)[0];
+  assert.match(hover, /\.clip \{ transition: transform \.4s cubic-bezier\(\.2, \.8, \.2, 1\); \}/);
+  assert.match(hover, /\.clips \.clip:hover \{ transform: var\(--lift\); \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) and \(hover: hover\) and \(pointer: fine\) \{ \.card, \.clip \{ --lift: translateY\(-12px\) scale\(1\.02\); \}/);
+  assert.match(css, /\.clip \{[^}]*--lift: none;/);
+});
+test('Concert Videography: Fritzleschats, then Chance Emerson at Taiwanese Waves', () => {
+  const concerts = sections.find(s => s.id === 'music').parts[2].projects;
+  assert.deepEqual(concerts.map(p => p.title), ['Fritzleschats', 'Chance Emerson']);
+  const p = concerts[1];
+  assert.equal(p.href, 'https://www.instagram.com/p/DcPSEPDGYDS/?img_index=1');
+  assert.match(tileHTML(p), /<h2>Chance Emerson<\/h2><p>Taiwanese Waves Music Festival – 2026<\/p>/);
+  assert.deepEqual([p.still, p.loop].map(u => u.split('/').pop()), ['chance-emerson-taiwanese-waves.jpg', 'chance-emerson-taiwanese-waves.mp4']);
 });
