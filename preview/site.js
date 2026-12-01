@@ -51,7 +51,7 @@ export function tileHTML(p) {
   return web ? `<li class="spread">${card}${statsHTML(p)}${web}</li>` : `<li>${card}</li>`;
 }
 
-const INTRO = '<header class="intro"><p><span class="name">Alexander Gibian</span> is a NYC based director, videographer, and editor.</p></header>';
+const INTRO = '<header class="intro"><p><span class="name">Alexander Gibian is a</span> NYC based director, videographer and editor.</p></header>';
 
 export const pageFor = (hash, list) => (list.some(s => `#${s.id}` === hash) ? hash.slice(1) : 'landing');
 

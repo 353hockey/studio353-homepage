@@ -228,7 +228,7 @@ test('the page tint snippet colors the page sections, the footer and the menu ba
 });
 test('the landing page opens with the intro above the split, close under the menu', () => {
   const html = pageHTML(sections, 'landing');
-  assert.match(html, /^<header class="intro"><p><span class=\"name\">Alexander Gibian<\/span> is a NYC based director, videographer, and editor\.<\/p><\/header><div class="split"/);
+  assert.match(html, /^<header class="intro"><p><span class=\"name\">Alexander Gibian is a<\/span> NYC based director, videographer and editor\.<\/p><\/header><div class="split"/);
   assert.match(read('../preview/site.css'), /\.intro \{ padding: 0 4vw 4vh; \}/);
   assert.match(read('../preview/site.css'), /\.intro \.name \{ color: #000; \}/);
   assert.doesNotMatch(pageHTML(sections, 'sports'), /class="intro"/);
