@@ -300,8 +300,16 @@ test('an empty part says so under its own name', () => {
   const html = pageHTML([{ id: 'music', name: 'Music', film: null, parts: [{ name: 'Short Form', projects: [] }, { name: 'Music Videos', projects: [] }] }], 'music');
   assert.equal(html.match(/<p class="none">On the way\.<\/p>/g).length, 2);
 });
-test('Music is split into Short Form, then Music Videos', () =>
-  assert.deepEqual(sections.find(s => s.id === 'music').parts.map(p => p.name), ['Short Form', 'Music Videos']));
+test('Music is split into Short Form, then Music Videos, then Concert Videography', () =>
+  assert.deepEqual(sections.find(s => s.id === 'music').parts.map(p => p.name), ['Short Form', 'Music Videos', 'Concert Videography']));
+test('Music Videos: Izzy MacArthur, then Ken L’Amour, with the owner’s credits and links; Concert Videography: Fritzleschats', () => {
+  const [, videos, concerts] = sections.find(s => s.id === 'music').parts;
+  assert.deepEqual(videos.projects.map(p => [p.title, p.client, p.role, p.year, p.href]), [
+    ['Izzy MacArthur', 'Airline Tickets', 'Director, DP, Producer, Editor', 2026, 'https://drive.google.com/file/d/15V5P-ZJQCHLfVIJj9EI3rFsBfKlo6Pw8/view'],
+    ['Ken L’Amour', 'I Have Questions', 'Director, DP, Producer, Editor', 2026, 'https://www.youtube.com/watch?v=QxVekb9LenA']]);
+  assert.equal(videos.projects[1].still, 'https://353hockey.github.io/studio353-homepage/images/ken-lamour-i-have-questions.jpg');
+  assert.deepEqual(concerts.projects.map(p => [p.title, p.href]), [['Fritzleschats', 'https://www.instagram.com/p/DduRmCEtygI/']]);
+});
 test('a part name reads as a heading of its own, not as a project title', () =>
   assert.match(read('../preview/site.css'), /h2\.part \{[^}]*letter-spacing: \.15em;/));
 test('a draft never goes live: promote refuses while one is in the preview, and live has none', () => {

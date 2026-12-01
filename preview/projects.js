@@ -31,7 +31,7 @@ export const sections = [
   },
   {
     id: 'music', name: 'Music', film: { loop: 'https://353hockey.github.io/studio353-homepage/images/music-landing.mp4' },
-    // Two parts, each its own grid, in this order.
+    // Three parts, each its own grid, in this order.
     parts: [
       { name: 'Short Form', projects: [
         { title: 'Chance Emerson', client: '', role: 'Director, DP, Editor', year: 2026,
@@ -44,7 +44,15 @@ export const sections = [
             { loop: 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-5.mp4', href: 'https://www.instagram.com/reel/De2meNopTdg/' },
           ] },
       ] },
-      { name: 'Music Videos', projects: [] },
+      { name: 'Music Videos', projects: [
+        // Draft until it has an image: Drive links have none to borrow.
+        { title: 'Izzy MacArthur', draft: true, client: 'Airline Tickets', role: 'Director, DP, Producer, Editor', year: 2026, still: '', href: 'https://drive.google.com/file/d/15V5P-ZJQCHLfVIJj9EI3rFsBfKlo6Pw8/view' },
+        { title: 'Ken L’Amour', client: 'I Have Questions', role: 'Director, DP, Producer, Editor', year: 2026, still: 'https://353hockey.github.io/studio353-homepage/images/ken-lamour-i-have-questions.jpg', href: 'https://www.youtube.com/watch?v=QxVekb9LenA' },
+      ] },
+      { name: 'Concert Videography', projects: [
+        // Draft until it has a role, year and image.
+        { title: 'Fritzleschats', draft: true, client: '', role: '', year: null, still: '', href: 'https://www.instagram.com/p/DduRmCEtygI/' },
+      ] },
     ],
   },
 ];
