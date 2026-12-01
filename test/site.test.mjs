@@ -424,3 +424,5 @@ test('Concert Videography: Fritzleschats, then Chance Emerson at Taiwanese Waves
   assert.match(tileHTML(p), /<h2>Chance Emerson<\/h2><p>Taiwanese Waves Music Festival – 2026<\/p>/);
   assert.deepEqual([p.still, p.loop].map(u => u.split('/').pop()), ['chance-emerson-taiwanese-waves.jpg', 'chance-emerson-taiwanese-waves.mp4']);
 });
+test('the section page titles (Sports, Music) are black', () =>
+  assert.match(read('../preview/site.css'), /\nh1 \{[^}]*color: #000;/));
