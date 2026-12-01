@@ -320,7 +320,10 @@ test('the web clips load only when a pointer hovers the piece, never for people 
 test('on hover the base picture and its numbers go away completely and the clips fan out to the right, on a real pointer, once ready', () => {
   const css = read('../preview/site.css');
   const hover = css.match(/@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\n\}/)[0];
-  assert.match(hover, /\.grid li\.spread\.ready:hover :is\(\.frame, \.stats\) \{ opacity: 0; \}/);
+  assert.match(hover, /\.grid li\.spread\.ready:hover \.frame \{ opacity: 0; \}/);
+  // The numbers stay, and slide down level with the name (translate, so nothing below moves).
+  assert.match(hover, /\.grid li\.spread\.ready:hover \.stats \{ translate: 0 calc\(var\(--f\) \/ 2 \+ 12px \+ var\(--h\) \/ 2\); \}/);
+  assert.match(css, /\.spread \.stats \{[^}]*align-self: start; margin-top: calc\(var\(--f\) \/ 2 - var\(--h\) \/ 2\);[^}]*transition: translate/);
   assert.match(read('../preview/site.js'), /li\.classList\.add\('ready'\)/);
   assert.match(hover, /\.grid li\.ready:hover \.clip \{ left: calc\(var\(--i\) \* \(\(100% - 64px\) \/ 5 \+ 16px\)\); opacity: 1; \}/);
   assert.match(css, /\.web \.clip \{[^}]*left: 0;[^}]*opacity: 0;/);
@@ -331,11 +334,12 @@ test('the numbers read large beside the piece, on phones too', () => {
   assert.match(css, /\.grid li\.spread \{ grid-column: 1 \/ -1;[^}]*grid-template-columns: repeat\(4, 1fr\);/);
   assert.match(css, /\.spread \.stats \{ grid-column: 2 \/ -1;/);
   assert.match(css, /\.stat b \{[^}]*font: 700 clamp\(/);
-  assert.match(css, /@media \(max-width: 767px\) \{[\s\S]*\.grid li\.spread \{ grid-template-columns: repeat\(2, 1fr\); \}/);
+  assert.match(css, /@media \(max-width: 767px\) \{[\s\S]*\.grid li\.spread \{ grid-template-columns: repeat\(2, 1fr\); --cols: 2; \}/);
 });
 test('Short Form opens with Chance Emerson, a web of five clips', () => {
   const p = sections.find(s => s.id === 'music').parts[0].projects[0];
   assert.equal(p.title, 'Chance Emerson');
+  assert.match(tileHTML(p), /<h2>Chance Emerson<\/h2><p>Director, DP, Editor – 2026<\/p>/);
   assert.equal(p.web.length, 5);
 });
 test('a draft never goes live: promote refuses while one is in the preview, and live has none', () => {
@@ -345,7 +349,7 @@ test('a draft never goes live: promote refuses while one is in the preview, and 
 test('the numbers are blue with the M or K in black, and the piece name reads larger in its row', () => {
   const css = read('../preview/site.css');
   assert.match(css, /\.stat b i \{ font-style: normal; color: #000; \}/);
-  assert.match(css, /\.spread h2 \{ font-size: clamp\([^)]*\); white-space: nowrap; \}/);
+  assert.match(css, /\.spread h2 \{ font-size: clamp\(20px, 1\.8vw, 28px\); white-space: nowrap; \}/);
   assert.match(css, /@media \(max-width: 767px\) \{[\s\S]*\.spread h2 \{ white-space: normal; \}/);
   assert.doesNotMatch(css, /\.web \.stat/);
 });
