@@ -112,11 +112,13 @@ test('every project is complete, so one can be added by editing the list alone',
   for (const { id, projects: own, parts } of sections) {
     const projects = parts ? parts.flatMap(part => part.projects) : own;
     for (const p of projects) {
+      if (p.draft) { assert.ok(p.title, `${id}: draft without a title`); continue; }
       assert.ok(p.title && Number.isInteger(p.year), `${id}: ${p.title}`);
       assert.match(p.still, /^(\d+-[0-9a-f]{64}|https:\/\/\S+)$/, p.title);
       assert.match(p.href, /^https:\/\//, p.title);
     }
-    for (const key of ['still', 'href']) assert.equal(new Set(projects.map(p => p[key])).size, projects.length, `${id}: two projects share a ${key}`);
+    const done = projects.filter(p => !p.draft);
+    for (const key of ['still', 'href']) assert.equal(new Set(done.map(p => p[key])).size, done.length, `${id}: two projects share a ${key}`);
   }
   assert.ok(sections.find(s => s.id === 'sports').projects.length >= 11);
 });
@@ -295,3 +297,34 @@ test('Music is split into Short Form, then Music Videos', () =>
   assert.deepEqual(sections.find(s => s.id === 'music').parts.map(p => p.name), ['Short Form', 'Music Videos']));
 test('a part name reads as a heading of its own, not as a project title', () =>
   assert.match(read('../preview/site.css'), /h2\.part \{[^}]*letter-spacing: \.15em;/));
+const WEB = ['https://x.y/1.mp4', 'https://x.y/2.mp4', 'https://x.y/3.mp4', 'https://x.y/4.mp4', 'https://x.y/5.mp4'];
+test('a piece can spread into a web of five smaller clips, each with a strand back to the middle', () => {
+  const html = tileHTML(project({ loop: 'https://x.y/a.mp4', web: WEB }));
+  const web = html.match(/<span class="web"[^>]*>[\s\S]*<\/span><\/span>/)?.[0] ?? '';
+  assert.match(web, /aria-hidden="true"/);
+  assert.equal(web.match(/<video\b/g)?.length, 5);
+  assert.equal(web.match(/<line\b/g)?.length, 5);
+  for (const url of WEB) assert.ok(web.includes(`data-web-src="${url}"`), url);
+  assert.doesNotMatch(web, /\sdata-src=|\ssrc=|autoplay/);
+  assert.doesNotMatch(tileHTML(project({})), /class="web"/);
+});
+test('the web clips load only when a pointer hovers the piece, never for people who ask for less motion', () => {
+  const js = read('../preview/site.js');
+  assert.match(js, /function playWebs[\s\S]*prefers-reduced-motion[\s\S]*pointerenter[\s\S]*pointerleave/);
+  assert.match(js, /stopWebs\(\)/);
+});
+test('the web spreads only on a real pointer, and only once its clips are ready', () => {
+  const css = read('../preview/site.css');
+  const hover = css.match(/@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\n\}/)[0];
+  assert.match(hover, /\.grid li:hover \.web\.ready video \{[^}]*left: var\(--x\); top: var\(--y\);/);
+  assert.match(css, /\.web video \{[^}]*opacity: 0;/);
+});
+test('Short Form opens with Chance Emerson, a web of five clips', () => {
+  const p = sections.find(s => s.id === 'music').parts[0].projects[0];
+  assert.equal(p.title, 'Chance Emerson');
+  assert.equal(p.web.length, 5);
+});
+test('a draft never goes live: promote refuses while one is in the preview, and live has none', () => {
+  assert.match(read('../promote.sh'), /grep -q 'draft: true' preview\/projects\.js && \{ echo/);
+  assert.doesNotMatch(read('../live/projects.js'), /draft: true/);
+});

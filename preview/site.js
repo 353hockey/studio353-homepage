@@ -27,8 +27,19 @@ function stillHTML(p) {
 // A short silent loop over the still. No address until the tile is on screen (playLoops).
 const loopHTML = p => p.loop?.startsWith('https://') ? `<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="${esc(p.loop)}"></video>` : '';
 
+// Web: up to five smaller clips around the middle, each linked to it by a strand. Percent of the frame;
+// each clip is 32% wide and 32% high (4:5 like the frame), so every one stays inside it.
+const WEB_AT = [[34, 0], [66, 23.5], [54, 61.5], [14, 61.5], [2, 23.5]];
+const webHTML = p => {
+  const clips = (Array.isArray(p.web) ? p.web : []).filter(u => String(u).startsWith('https://')).slice(0, 5);
+  if (!clips.length) return '';
+  const strands = clips.map((_, i) => `<line pathLength="1" x1="50" y1="50" x2="${WEB_AT[i][0] + 16}" y2="${WEB_AT[i][1] + 16}"/>`).join('');
+  const videos = clips.map((u, i) => `<video muted loop playsinline preload="none" tabindex="-1" data-web-src="${esc(u)}" style="--x:${WEB_AT[i][0]}%;--y:${WEB_AT[i][1]}%"></video>`).join('');
+  return `<span class="web" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${strands}</svg>${videos}</span>`;
+};
+
 export function tileHTML(p) {
-  const body = `<span class="frame">${stillHTML(p)}${loopHTML(p)}</span><h2>${esc(p.title)}</h2><p>${[[p.client, p.role].filter(Boolean).join(', '), p.year].filter(Boolean).map(esc).join(' – ')}</p>`;
+  const body = `<span class="frame">${stillHTML(p)}${loopHTML(p)}${webHTML(p)}</span><h2>${esc(p.title)}</h2><p>${[[p.client, p.role].filter(Boolean).join(', '), p.year].filter(Boolean).map(esc).join(' – ')}</p>`;
   return `<li>${/^https:\/\//.test(p.href) ? `<a class="card" href="${esc(p.href)}" target="_blank" rel="noopener">${body}</a>` : `<div class="card">${body}</div>`}</li>`;
 }
 
@@ -66,12 +77,33 @@ function playLoops(view) {
   return () => observer.disconnect();
 }
 
+// Web clips load the first time a pointer rests on their piece, play while it stays, and pause when it leaves.
+// The web spreads (class ready) only once every clip has a frame to show. Touch screens keep the plain loop.
+function playWebs(view) {
+  const items = [...view.querySelectorAll('.grid li')].filter(li => li.querySelector('.web'));
+  if (!items.length || matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return () => {};
+  const offs = items.map(li => {
+    const web = li.querySelector('.web'), clips = [...web.querySelectorAll('video')];
+    const enter = () => {
+      clips.forEach(c => { if (!c.src) c.src = c.dataset.webSrc; c.play().catch(() => {}); });
+      if (web.classList.contains('ready')) return;
+      Promise.all(clips.map(c => c.readyState >= 2 || new Promise(done => c.addEventListener('loadeddata', done, { once: true }))))
+        .then(() => web.classList.add('ready'));
+    };
+    const leave = () => clips.forEach(c => c.pause());
+    li.addEventListener('pointerenter', enter);
+    li.addEventListener('pointerleave', leave);
+    return () => { li.removeEventListener('pointerenter', enter); li.removeEventListener('pointerleave', leave); leave(); };
+  });
+  return () => offs.forEach(off => off());
+}
+
 // Landing films load near the screen and unload when they leave. Blue shows until one is really playing.
 const VIMEO = 'https://player.vimeo.com';
 function playFilms(view) {
-  const stopLoops = playLoops(view);
+  const stopLoops = playLoops(view), stopWebs = playWebs(view);
   const films = view.querySelectorAll('.film[data-vimeo]');
-  if (!films.length) return stopLoops;
+  if (!films.length) return () => { stopLoops(); stopWebs(); };
   const observer = new IntersectionObserver(entries => entries.forEach(({ target: film, isIntersecting }) => {
     if (!isIntersecting) { film.innerHTML = ''; return; }
     if (film.firstChild) return;
@@ -89,7 +121,7 @@ function playFilms(view) {
     for (const frame of view.querySelectorAll('iframe')) if (frame.contentWindow === e.source) frame.reveal();
   };
   addEventListener('message', onMessage);
-  return () => { stopLoops(); observer.disconnect(); removeEventListener('message', onMessage); };
+  return () => { stopLoops(); stopWebs(); observer.disconnect(); removeEventListener('message', onMessage); };
 }
 
 // Full width of the Squarespace section, and the landing page fills what is left below the menu.

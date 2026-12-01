@@ -4,6 +4,8 @@
 // still: the project's image. Either its Vimeo thumbnail (i.vimeocdn.com/video/<still>-d_640) or a full https address.
 // To add a project, see README.md.
 // The list order is the page order, set by the owner. Under each title: client, role – year. Every piece shows as a 4:5 tile.
+// web: five more clip addresses; on hover (desktop) they spread out around the piece like a web.
+// draft: true while a piece is being tried out; it shows in the preview, and promote.sh refuses to go live.
 // vertical: true for 9:16 work (only used to load the right image size).
 const vertical = true;
 
@@ -29,7 +31,12 @@ export const sections = [
     id: 'music', name: 'Music', film: null,
     // Two parts, each its own grid, in this order.
     parts: [
-      { name: 'Short Form', projects: [] },
+      { name: 'Short Form', projects: [
+        // Draft: stand-in Sports clips to try the web hover. Credits, link and clips still to come; promote.sh refuses drafts.
+        { title: 'Chance Emerson', draft: true, client: '', role: '', year: null, still: '', href: '',
+          loop: 'https://353hockey.github.io/studio353-homepage/images/boston-celtics-loop-2.mp4',
+          web: ['https://353hockey.github.io/studio353-homepage/images/carter-meyer-loop.mp4', 'https://353hockey.github.io/studio353-homepage/images/the-closer-loop.mp4', 'https://353hockey.github.io/studio353-homepage/images/when-the-lights-go-out-loop.mp4', 'https://353hockey.github.io/studio353-homepage/images/montreal-canadiens-loop.mp4', 'https://353hockey.github.io/studio353-homepage/images/lane-hutson-2025-loop.mp4'] },
+      ] },
       { name: 'Music Videos', projects: [] },
     ],
   },
