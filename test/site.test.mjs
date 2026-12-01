@@ -318,6 +318,8 @@ test('the web spreads only on a real pointer, and only once its clips are ready'
   const hover = css.match(/@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\n\}/)[0];
   assert.match(hover, /\.grid li:hover \.web\.ready video \{[^}]*left: var\(--x\); top: var\(--y\);/);
   assert.match(css, /\.web video \{[^}]*opacity: 0;/);
+  assert.match(css, /\.web line \{[^}]*opacity: 0;/);
+  assert.match(hover, /\.grid li:hover \.web\.ready line \{ stroke-dashoffset: 0; opacity: 1; \}/);
 });
 test('Short Form opens with Chance Emerson, a web of five clips', () => {
   const p = sections.find(s => s.id === 'music').parts[0].projects[0];

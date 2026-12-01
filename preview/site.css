@@ -46,7 +46,7 @@ section.part + section.part { margin-top: 64px; }
 /* Web: five smaller clips gathered small in the middle, hidden until a pointer hovers (see the hover block). */
 .web { position: absolute; inset: 0; pointer-events: none; transition: background .4s; }
 .web svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.web line { stroke: var(--paper); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .5s .1s; }
+.web line { stroke: var(--paper); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .5s .1s, opacity .3s .1s; }
 .web video { position: absolute; left: 34%; top: 34%; width: 32%; height: 32%; object-fit: cover; opacity: 0; transform: scale(.4); outline: 1.5px solid var(--paper); transition: left .55s cubic-bezier(.2, .8, .2, 1), top .55s cubic-bezier(.2, .8, .2, 1), transform .55s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
 .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 h2 { margin: 12px 0 4px; font-size: 19px; line-height: 1.25; letter-spacing: .02em; text-transform: uppercase; }
@@ -61,7 +61,7 @@ h2 { margin: 12px 0 4px; font-size: 19px; line-height: 1.25; letter-spacing: .02
   .grid li:hover .card { transform: var(--lift); }
   .grid li:hover .web.ready { background: rgb(0 0 0 / .45); }
   .grid li:hover .web.ready video { left: var(--x); top: var(--y); transform: none; opacity: 1; }
-  .grid li:hover .web.ready line { stroke-dashoffset: 0; }
+  .grid li:hover .web.ready line { stroke-dashoffset: 0; opacity: 1; }
 }
 .grid a:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
