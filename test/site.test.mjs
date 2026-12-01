@@ -403,3 +403,8 @@ test('all italic text reads in black: Back, "On the way.", credit lines and "tot
     assert.match(rule, /color: #000;/, sel);
   }
 });
+test('on a computer the totals sit at the far right, ending in line with the last clip; on phones they stay beside the name', () => {
+  const css = read('../preview/site.css');
+  assert.match(css, /\.caption \.stats \{ grid-column: 2 \/ -1;[^}]*padding-left: 0;[^}]*justify-content: flex-end;/);
+  assert.match(css, /@media \(max-width: 767px\) \{[\s\S]*\.caption \.stats \{[^}]*justify-content: flex-start;/);
+});
