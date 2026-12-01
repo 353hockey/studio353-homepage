@@ -359,3 +359,5 @@ test('the numbers are black with the M or K in blue, shrinking to the name size 
 });
 test('the Music side of the landing page plays the music portfolio loop', () =>
   assert.equal(sections.find(s => s.id === 'music').film?.loop, 'https://353hockey.github.io/studio353-homepage/images/music-landing.mp4'));
+test('the two sides of the landing page meet with no line between them', () =>
+  assert.match(read('../preview/site.css'), /\.split \{[^}]*gap: 0;/));
