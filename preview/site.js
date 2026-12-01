@@ -93,14 +93,14 @@ function playLoops(view) {
 // Web clips load the first time the piece is hovered, reached by keyboard or tapped, and pause when it closes.
 // The row fans out (class ready) only once every clip has a frame to show. Hover fans it out on a computer;
 // class open does the same for a tap or the keyboard. On a phone the first tap opens the fan instead of following
-// the piece's link, a tap on a clip follows that clip's own link, and a tap anywhere else closes it.
+// the piece's link, a tap on a clip with a link follows it, and a second tap anywhere else closes it.
 function playWebs(view) {
   const items = [...view.querySelectorAll('.grid li')].filter(li => li.querySelector('.web'));
   if (!items.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
   const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const closers = [];
   const offs = items.map(li => {
-    const web = li.querySelector('.web'), clips = [...web.querySelectorAll('video')];
+    const web = li.querySelector('.web'), clips = [...web.querySelectorAll('video')], links = [...web.querySelectorAll('a.clip')];
     const load = () => {
       clips.forEach(c => { if (!c.src) c.src = c.dataset.webSrc; c.play().catch(() => {}); });
       if (li.classList.contains('ready')) return;
@@ -111,7 +111,7 @@ function playWebs(view) {
     const open = () => { li.classList.add('open'); load(); };
     const close = () => { li.classList.remove('open'); pause(); };
     const tap = e => {
-      if (web.contains(e.target)) return;
+      if (links.some(a => a.contains(e.target))) return;
       if (!hover) { e.preventDefault(); li.classList.contains('open') ? close() : open(); }
     };
     const blur = e => { if (!li.contains(e.relatedTarget)) close(); };

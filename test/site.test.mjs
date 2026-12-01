@@ -321,7 +321,8 @@ test('the web clips load only when a pointer hovers, a keyboard reaches or a fin
   assert.match(js, /function playWebs[\s\S]*prefers-reduced-motion[\s\S]*pointerenter[\s\S]*pointerleave/);
   // Phones: the first tap opens the fan instead of following the piece's link; a tap on a clip follows that clip's link;
   // a tap anywhere else closes it. Keyboards open it on focus.
-  assert.match(js, /if \(web\.contains\(e\.target\)\) return;/);
+  // Only a clip with its own link takes the tap; a second tap anywhere else on the piece closes the fan.
+  assert.match(js, /if \(links\.some\(a => a\.contains\(e\.target\)\)\) return;/);
   assert.match(js, /e\.preventDefault\(\); li\.classList\.contains\('open'\) \? close\(\) : open\(\);/);
   assert.match(js, /view\.addEventListener\('click', closeOthers\)/);
   assert.match(js, /addEventListener\('focusin', open\)/);
@@ -376,13 +377,14 @@ test('the Music side of the landing page plays the music portfolio loop', () =>
   assert.equal(sections.find(s => s.id === 'music').film?.loop, 'https://353hockey.github.io/studio353-homepage/images/music-landing.mp4'));
 test('the two sides of the landing page meet with no line between them', () =>
   assert.match(read('../preview/site.css'), /\.split \{[^}]*gap: 0;/));
-test('on phones the opened fan is a row of clips as tall as the piece, to swipe through, and the numbers step aside', () => {
+test('on phones the opened fan is a row of clips as tall as the piece, to swipe through, with the numbers small at the bottom', () => {
   const phone = read('../preview/site.css').match(/@media \(max-width: 767px\) \{[\s\S]*?\n\}/)[0];
   assert.match(phone, /\.spread \.web \{ height: var\(--f\); overflow-x: auto;/);
   assert.match(phone, /\.web \.clip \{ width: calc\(var\(--f\) \* \.8\); \}/);
   assert.match(phone, /\.grid li\.ready\.open \.clip \{ left: calc\(var\(--i\) \* \(var\(--f\) \* \.8 \+ 12px\)\); \}/);
   assert.match(phone, /\.grid li\.open \.web \{ pointer-events: auto; \}/);
-  assert.match(phone, /\.grid li\.spread\.open \.stats \{ opacity: 0; translate: none; \}/);
+  assert.match(phone, /\.grid li\.spread\.ready\.open \.stats \{ align-self: end; translate: none; \}/);
+  assert.doesNotMatch(phone, /\.stats \{[^}]*opacity: 0/);
 });
 test('the intro has one blue line, under the words', () => {
   const rule = read('../preview/site.css').match(/\.intro p \{[^}]*\}/)[0];
