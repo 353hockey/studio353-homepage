@@ -133,7 +133,8 @@ test('the grid is 4 across on desktop, 3 on tablets, 2 on phones, in list order'
   assert.match(css, /\.grid \{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat\(4, 1fr\);/);
   assert.match(css, /@media \(max-width: 1000px\) \{ \.grid \{ grid-template-columns: repeat\(3, 1fr\); \} \}/);
   assert.match(css, /\.grid \{ grid-template-columns: repeat\(2, 1fr\); gap: 28px 12px; \}/);
-  assert.doesNotMatch(css, /\.large|\.wide|\.tall|grid-column/);
+  // Only a piece with a web (Short Form) takes a whole row; every other tile is one cell.
+  assert.doesNotMatch(css.replace('.grid li.spread { grid-column: 1 / -1;', ''), /\.large|\.wide|\.tall|grid-column: (?!2 \/ -1)/);
 });
 test('lookup turns a video link into what the list needs', () => {
   const vimeo = { title: 'V', width: 240, height: 426, upload_date: '2026-05-29 10:50:05', thumbnail_url: `https://i.vimeocdn.com/video/12-${'a'.repeat(64)}-d_200x150?region=us` };
@@ -298,28 +299,39 @@ test('Music is split into Short Form, then Music Videos', () =>
 test('a part name reads as a heading of its own, not as a project title', () =>
   assert.match(read('../preview/site.css'), /h2\.part \{[^}]*letter-spacing: \.15em;/));
 const WEB = ['https://x.y/1.mp4', 'https://x.y/2.mp4', 'https://x.y/3.mp4', 'https://x.y/4.mp4', 'https://x.y/5.mp4'];
-test('a piece can spread into a web of five smaller clips, each with a strand back to the middle', () => {
-  const html = tileHTML(project({ loop: 'https://x.y/a.mp4', web: WEB }));
-  const web = html.match(/<span class="web"[^>]*>[\s\S]*<\/span><\/span>/)?.[0] ?? '';
-  assert.match(web, /aria-hidden="true"/);
+test('a piece with a web takes a whole row: the piece, its numbers, then five clips ready to fan out to the right', () => {
+  const html = tileHTML(project({ loop: 'https://x.y/a.mp4', stats: ['48M views', '2.1M likes'], web: [...WEB.slice(0, 4), { loop: WEB[4], stat: '12M views' }] }));
+  assert.match(html, /^<li class="spread"><a class="card" /);
+  assert.match(html, /<p class="stats"><span class="stat"><b>48M<\/b> views<\/span><span class="stat"><b>2\.1M<\/b> likes<\/span><\/p>/);
+  const web = html.match(/<span class="web" aria-hidden="true">[\s\S]*<\/span><\/li>$/)?.[0] ?? '';
   assert.equal(web.match(/<video\b/g)?.length, 5);
-  assert.equal(web.match(/<line\b/g)?.length, 5);
   for (const url of WEB) assert.ok(web.includes(`data-web-src="${url}"`), url);
-  assert.doesNotMatch(web, /\sdata-src=|\ssrc=|autoplay/);
-  assert.doesNotMatch(tileHTML(project({})), /class="web"/);
+  assert.deepEqual([...web.matchAll(/--i:(\d)/g)].map(m => +m[1]), [0, 1, 2, 3, 4]);
+  assert.match(web, /<span class="stat"><b>12M<\/b> views<\/span>/);
+  assert.doesNotMatch(web, /\sdata-src=|\ssrc=|autoplay|<line/);
+  assert.doesNotMatch(tileHTML(project({})), /class="(web|spread|stats)"/);
+  assert.doesNotMatch(tileHTML(project({ web: WEB })), /class="stats"/);
 });
 test('the web clips load only when a pointer hovers the piece, never for people who ask for less motion', () => {
   const js = read('../preview/site.js');
   assert.match(js, /function playWebs[\s\S]*prefers-reduced-motion[\s\S]*pointerenter[\s\S]*pointerleave/);
   assert.match(js, /stopWebs\(\)/);
 });
-test('the web spreads only on a real pointer, and only once its clips are ready', () => {
+test('on hover the base picture and its numbers go away completely and the clips fan out to the right, on a real pointer, once ready', () => {
   const css = read('../preview/site.css');
   const hover = css.match(/@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\n\}/)[0];
-  assert.match(hover, /\.grid li:hover \.web\.ready video \{[^}]*left: var\(--x\); top: var\(--y\);/);
-  assert.match(css, /\.web video \{[^}]*opacity: 0;/);
-  assert.match(css, /\.web line \{[^}]*opacity: 0;/);
-  assert.match(hover, /\.grid li:hover \.web\.ready line \{ stroke-dashoffset: 0; opacity: 1; \}/);
+  assert.match(hover, /\.grid li\.spread\.ready:hover :is\(\.frame, \.stats\) \{ opacity: 0; \}/);
+  assert.match(read('../preview/site.js'), /li\.classList\.add\('ready'\)/);
+  assert.match(hover, /\.grid li\.ready:hover \.clip \{ left: calc\(var\(--i\) \* \(\(100% - 64px\) \/ 5 \+ 16px\)\); opacity: 1; \}/);
+  assert.match(css, /\.web \.clip \{[^}]*left: 0;[^}]*opacity: 0;/);
+  assert.match(css, /\.spread \.card \{ --lift: none; \}/);
+});
+test('the numbers read large beside the piece, on phones too', () => {
+  const css = read('../preview/site.css');
+  assert.match(css, /\.grid li\.spread \{ grid-column: 1 \/ -1;[^}]*grid-template-columns: repeat\(4, 1fr\);/);
+  assert.match(css, /\.spread \.stats \{ grid-column: 2 \/ -1;/);
+  assert.match(css, /\.stat b \{[^}]*font-size: clamp\(/);
+  assert.match(css, /@media \(max-width: 767px\) \{[\s\S]*\.grid li\.spread \{ grid-template-columns: repeat\(2, 1fr\); \}/);
 });
 test('Short Form opens with Chance Emerson, a web of five clips', () => {
   const p = sections.find(s => s.id === 'music').parts[0].projects[0];

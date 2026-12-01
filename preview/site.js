@@ -27,20 +27,24 @@ function stillHTML(p) {
 // A short silent loop over the still. No address until the tile is on screen (playLoops).
 const loopHTML = p => p.loop?.startsWith('https://') ? `<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="${esc(p.loop)}"></video>` : '';
 
-// Web: up to five smaller clips around the middle, each linked to it by a strand. Percent of the frame;
-// each clip is 32% wide and 32% high (4:5 like the frame), so every one stays inside it.
-const WEB_AT = [[34, 0], [66, 23.5], [54, 61.5], [14, 61.5], [2, 23.5]];
+// Numbers that sell a piece ("48M views"): the first word reads large, the rest small.
+const statHTML = s => { const [n, ...rest] = String(s).split(' '); return `<span class="stat"><b>${esc(n)}</b> ${esc(rest.join(' '))}</span>`; };
+const statsHTML = p => (p.stats?.length ? `<p class="stats">${p.stats.map(statHTML).join('')}</p>` : '');
+
+// Web: up to five more clips, each a loop address or { loop, stat }. They wait stacked under the piece
+// and fan out to the right across its row on hover (--i is each clip's place in the row).
 const webHTML = p => {
-  const clips = (Array.isArray(p.web) ? p.web : []).filter(u => String(u).startsWith('https://')).slice(0, 5);
+  const clips = (Array.isArray(p.web) ? p.web : []).map(c => (typeof c === 'string' ? { loop: c } : c ?? {}))
+    .filter(c => String(c.loop).startsWith('https://')).slice(0, 5);
   if (!clips.length) return '';
-  const strands = clips.map((_, i) => `<line pathLength="1" x1="50" y1="50" x2="${WEB_AT[i][0] + 16}" y2="${WEB_AT[i][1] + 16}"/>`).join('');
-  const videos = clips.map((u, i) => `<video muted loop playsinline preload="none" tabindex="-1" data-web-src="${esc(u)}" style="--x:${WEB_AT[i][0]}%;--y:${WEB_AT[i][1]}%"></video>`).join('');
-  return `<span class="web" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${strands}</svg>${videos}</span>`;
+  return `<span class="web" aria-hidden="true">${clips.map((c, i) => `<span class="clip" style="--i:${i}"><video muted loop playsinline preload="none" tabindex="-1" data-web-src="${esc(c.loop)}"></video>${c.stat ? statHTML(c.stat) : ''}</span>`).join('')}</span>`;
 };
 
 export function tileHTML(p) {
-  const body = `<span class="frame">${stillHTML(p)}${loopHTML(p)}${webHTML(p)}</span><h2>${esc(p.title)}</h2><p>${[[p.client, p.role].filter(Boolean).join(', '), p.year].filter(Boolean).map(esc).join(' – ')}</p>`;
-  return `<li>${/^https:\/\//.test(p.href) ? `<a class="card" href="${esc(p.href)}" target="_blank" rel="noopener">${body}</a>` : `<div class="card">${body}</div>`}</li>`;
+  const body = `<span class="frame">${stillHTML(p)}${loopHTML(p)}</span><h2>${esc(p.title)}</h2><p>${[[p.client, p.role].filter(Boolean).join(', '), p.year].filter(Boolean).map(esc).join(' – ')}</p>`;
+  const card = /^https:\/\//.test(p.href) ? `<a class="card" href="${esc(p.href)}" target="_blank" rel="noopener">${body}</a>` : `<div class="card">${body}</div>`;
+  const web = webHTML(p);
+  return web ? `<li class="spread">${card}${statsHTML(p)}${web}</li>` : `<li>${card}</li>`;
 }
 
 const INTRO = '<header class="intro"><p><span class="name">Alexander Gibian</span> is a NYC based director, videographer, and editor.</p></header>';
@@ -78,7 +82,7 @@ function playLoops(view) {
 }
 
 // Web clips load the first time a pointer rests on their piece, play while it stays, and pause when it leaves.
-// The web spreads (class ready) only once every clip has a frame to show. Touch screens keep the plain loop.
+// The row fans out (class ready) only once every clip has a frame to show. Touch screens keep the plain loop.
 function playWebs(view) {
   const items = [...view.querySelectorAll('.grid li')].filter(li => li.querySelector('.web'));
   if (!items.length || matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return () => {};
@@ -86,9 +90,9 @@ function playWebs(view) {
     const web = li.querySelector('.web'), clips = [...web.querySelectorAll('video')];
     const enter = () => {
       clips.forEach(c => { if (!c.src) c.src = c.dataset.webSrc; c.play().catch(() => {}); });
-      if (web.classList.contains('ready')) return;
+      if (li.classList.contains('ready')) return;
       Promise.all(clips.map(c => c.readyState >= 2 || new Promise(done => c.addEventListener('loadeddata', done, { once: true }))))
-        .then(() => web.classList.add('ready'));
+        .then(() => li.classList.add('ready'));
     };
     const leave = () => clips.forEach(c => c.pause());
     li.addEventListener('pointerenter', enter);

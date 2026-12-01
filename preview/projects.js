@@ -4,7 +4,9 @@
 // still: the project's image. Either its Vimeo thumbnail (i.vimeocdn.com/video/<still>-d_640) or a full https address.
 // To add a project, see README.md.
 // The list order is the page order, set by the owner. Under each title: client, role – year. Every piece shows as a 4:5 tile.
-// web: five more clip addresses; on hover (desktop) they spread out around the piece like a web.
+// stats: numbers shown large beside a piece with a web, e.g. ['48M views', '2.1M likes'] (first word large).
+// web: five more clips, each an address or { loop, stat }; the piece takes a whole row, and on hover (desktop)
+//   its picture goes away and the clips fan out to the right, each with its own number.
 // draft: true while a piece is being tried out; it shows in the preview, and promote.sh refuses to go live.
 // vertical: true for 9:16 work (only used to load the right image size).
 const vertical = true;
@@ -32,10 +34,18 @@ export const sections = [
     // Two parts, each its own grid, in this order.
     parts: [
       { name: 'Short Form', projects: [
-        // Draft: stand-in Sports clips to try the web hover. Credits, link and clips still to come; promote.sh refuses drafts.
+        // Draft: stand-in Sports clips and placeholder numbers (00) to try the layout. Real clips, numbers, credits and link to come.
+        // promote.sh refuses drafts.
         { title: 'Chance Emerson', draft: true, client: '', role: '', year: null, still: '', href: '',
           loop: 'https://353hockey.github.io/studio353-homepage/images/boston-celtics-loop-2.mp4',
-          web: ['https://353hockey.github.io/studio353-homepage/images/carter-meyer-loop.mp4', 'https://353hockey.github.io/studio353-homepage/images/the-closer-loop.mp4', 'https://353hockey.github.io/studio353-homepage/images/when-the-lights-go-out-loop.mp4', 'https://353hockey.github.io/studio353-homepage/images/montreal-canadiens-loop.mp4', 'https://353hockey.github.io/studio353-homepage/images/lane-hutson-2025-loop.mp4'] },
+          stats: ['00M views', '00M likes', '00K shares'],
+          web: [
+            { loop: 'https://353hockey.github.io/studio353-homepage/images/carter-meyer-loop.mp4', stat: '00M views' },
+            { loop: 'https://353hockey.github.io/studio353-homepage/images/the-closer-loop.mp4', stat: '00M views' },
+            { loop: 'https://353hockey.github.io/studio353-homepage/images/when-the-lights-go-out-loop.mp4', stat: '00M views' },
+            { loop: 'https://353hockey.github.io/studio353-homepage/images/montreal-canadiens-loop.mp4', stat: '00M views' },
+            { loop: 'https://353hockey.github.io/studio353-homepage/images/lane-hutson-2025-loop.mp4', stat: '00M views' },
+          ] },
       ] },
       { name: 'Music Videos', projects: [] },
     ],
