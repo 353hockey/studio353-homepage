@@ -300,14 +300,14 @@ test('a part name reads as a heading of its own, not as a project title', () =>
   assert.match(read('../preview/site.css'), /h2\.part \{[^}]*letter-spacing: \.15em;/));
 const WEB = ['https://x.y/1.mp4', 'https://x.y/2.mp4', 'https://x.y/3.mp4', 'https://x.y/4.mp4', 'https://x.y/5.mp4'];
 test('a piece with a web takes a whole row: the piece, its numbers, then five clips ready to fan out to the right', () => {
-  const html = tileHTML(project({ loop: 'https://x.y/a.mp4', stats: ['48M views', '2.1M likes'], web: [...WEB.slice(0, 4), { loop: WEB[4], stat: '12M views' }] }));
+  const html = tileHTML(project({ loop: 'https://x.y/a.mp4', stats: ['48M views', '2.1M likes', '900 shares'], web: [...WEB.slice(0, 4), { loop: WEB[4], stat: '12M views' }] }));
   assert.match(html, /^<li class="spread"><a class="card" /);
-  assert.match(html, /<p class="stats"><span class="stat"><b>48M<\/b> views<\/span><span class="stat"><b>2\.1M<\/b> likes<\/span><\/p>/);
+  assert.match(html, /<p class="stats"><span class="stat"><b>48<i>M<\/i><\/b> total views<\/span><span class="stat"><b>2\.1<i>M<\/i><\/b> total likes<\/span><span class="stat"><b>900<\/b> total shares<\/span><\/p>/);
   const web = html.match(/<span class="web" aria-hidden="true">[\s\S]*<\/span><\/li>$/)?.[0] ?? '';
   assert.equal(web.match(/<video\b/g)?.length, 5);
   for (const url of WEB) assert.ok(web.includes(`data-web-src="${url}"`), url);
   assert.deepEqual([...web.matchAll(/--i:(\d)/g)].map(m => +m[1]), [0, 1, 2, 3, 4]);
-  assert.match(web, /<span class="stat"><b>12M<\/b> views<\/span>/);
+  assert.doesNotMatch(web, /class="stat"/, 'no numbers under the small clips');
   assert.doesNotMatch(web, /\sdata-src=|\ssrc=|autoplay|<line/);
   assert.doesNotMatch(tileHTML(project({})), /class="(web|spread|stats)"/);
   assert.doesNotMatch(tileHTML(project({ web: WEB })), /class="stats"/);
@@ -330,7 +330,7 @@ test('the numbers read large beside the piece, on phones too', () => {
   const css = read('../preview/site.css');
   assert.match(css, /\.grid li\.spread \{ grid-column: 1 \/ -1;[^}]*grid-template-columns: repeat\(4, 1fr\);/);
   assert.match(css, /\.spread \.stats \{ grid-column: 2 \/ -1;/);
-  assert.match(css, /\.stat b \{[^}]*font-size: clamp\(/);
+  assert.match(css, /\.stat b \{[^}]*font: 700 clamp\(/);
   assert.match(css, /@media \(max-width: 767px\) \{[\s\S]*\.grid li\.spread \{ grid-template-columns: repeat\(2, 1fr\); \}/);
 });
 test('Short Form opens with Chance Emerson, a web of five clips', () => {
@@ -341,4 +341,10 @@ test('Short Form opens with Chance Emerson, a web of five clips', () => {
 test('a draft never goes live: promote refuses while one is in the preview, and live has none', () => {
   assert.match(read('../promote.sh'), /grep -q 'draft: true' preview\/projects\.js && \{ echo/);
   assert.doesNotMatch(read('../live/projects.js'), /draft: true/);
+});
+test('the numbers are blue with the M or K in black, and the piece name reads larger in its row', () => {
+  const css = read('../preview/site.css');
+  assert.match(css, /\.stat b i \{ font-style: normal; color: #000; \}/);
+  assert.match(css, /\.spread h2 \{ font-size: clamp\(/);
+  assert.doesNotMatch(css, /\.web \.stat/);
 });

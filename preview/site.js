@@ -27,17 +27,21 @@ function stillHTML(p) {
 // A short silent loop over the still. No address until the tile is on screen (playLoops).
 const loopHTML = p => p.loop?.startsWith('https://') ? `<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="${esc(p.loop)}"></video>` : '';
 
-// Numbers that sell a piece ("48M views"): the first word reads large, the rest small.
-const statHTML = s => { const [n, ...rest] = String(s).split(' '); return `<span class="stat"><b>${esc(n)}</b> ${esc(rest.join(' '))}</span>`; };
+// Totals that sell a piece ("48M views"): the number reads large in blue with its M or K in black,
+// and "total views" small underneath.
+const statHTML = s => {
+  const [n, ...rest] = String(s).split(' '), [, digits, unit] = n.match(/^([\d.,]*)(.*)$/);
+  return `<span class="stat"><b>${esc(digits)}${unit ? `<i>${esc(unit)}</i>` : ''}</b> total ${esc(rest.join(' '))}</span>`;
+};
 const statsHTML = p => (p.stats?.length ? `<p class="stats">${p.stats.map(statHTML).join('')}</p>` : '');
 
-// Web: up to five more clips, each a loop address or { loop, stat }. They wait stacked under the piece
+// Web: up to five more clips, each a loop address (or { loop }). They wait stacked under the piece
 // and fan out to the right across its row on hover (--i is each clip's place in the row).
 const webHTML = p => {
   const clips = (Array.isArray(p.web) ? p.web : []).map(c => (typeof c === 'string' ? { loop: c } : c ?? {}))
     .filter(c => String(c.loop).startsWith('https://')).slice(0, 5);
   if (!clips.length) return '';
-  return `<span class="web" aria-hidden="true">${clips.map((c, i) => `<span class="clip" style="--i:${i}"><video muted loop playsinline preload="none" tabindex="-1" data-web-src="${esc(c.loop)}"></video>${c.stat ? statHTML(c.stat) : ''}</span>`).join('')}</span>`;
+  return `<span class="web" aria-hidden="true">${clips.map((c, i) => `<span class="clip" style="--i:${i}"><video muted loop playsinline preload="none" tabindex="-1" data-web-src="${esc(c.loop)}"></video></span>`).join('')}</span>`;
 };
 
 export function tileHTML(p) {
