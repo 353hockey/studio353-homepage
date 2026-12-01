@@ -1,5 +1,5 @@
 // The whole site's content. One section per column on the landing page; add a third to add Film.
-// film: the clip behind the word on the landing page (Vimeo number).
+// film: the clip behind the word on the landing page: { loop: our own silent .mp4 address } or { vimeo: number }.
 // still: the project's image. Either its Vimeo thumbnail (i.vimeocdn.com/video/<still>-d_640) or a full https address.
 // To add a project, see README.md.
 // The list order is the page order, set by the owner. Under each title: client, role – year. Every piece shows as a 4:5 tile.
@@ -8,7 +8,7 @@ const vertical = true;
 
 export const sections = [
   {
-    id: 'sports', name: 'Sports', film: { vimeo: '1196707346', vertical },
+    id: 'sports', name: 'Sports', film: { loop: 'https://353hockey.github.io/studio353-homepage/images/boston-university-hockey-landing.mp4' },
     projects: [
       { title: 'Montréal Canadiens', client: 'National Hockey League', role: 'Editor', year: 2025, still: '2157960198-f7b15d75042b4dea50f22173763cc6818e54212950cae9b2738144748d179429', vertical, loop: 'https://353hockey.github.io/studio353-homepage/images/montreal-canadiens-loop.mp4', href: 'https://www.instagram.com/p/DIuHXd5R4kL/?hl=en' },
       { title: 'Boston University Hockey', client: 'BU Men’s Hockey', role: 'Editor', year: 2026, still: 'https://353hockey.github.io/studio353-homepage/images/boston-university-hockey-2.jpg', loop: 'https://353hockey.github.io/studio353-homepage/images/boston-university-hockey-loop-2.mp4', href: 'https://vimeo.com/1251476486' },

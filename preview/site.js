@@ -5,7 +5,10 @@ const v = new URL(import.meta.url).search;
 const esc = s => String(s).replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ratio = p => (p.vertical ? 9 / 16 : 16 / 9);
-const filmHTML = p => `<span class="film" style="--r:${ratio(p)}"${p.vimeo ? ` data-vimeo="${esc(p.vimeo)}"` : ''}></span>`;
+// A landing film is either a Vimeo number or our own silent loop (loaded by playLoops, like the tiles).
+const filmHTML = p => p.loop?.startsWith('https://')
+  ? `<span class="film" data-loop><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="${esc(p.loop)}"></video></span>`
+  : `<span class="film" style="--r:${ratio(p)}"${p.vimeo ? ` data-vimeo="${esc(p.vimeo)}"` : ''}></span>`;
 
 const FADE = 500; // Milliseconds. Matches .arriving and .leaving in site.css.
 

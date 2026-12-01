@@ -261,3 +261,18 @@ test('a loop shows only once it is really playing, and never for people who ask 
   assert.match(css, /\.frame video\.on \{ opacity: 1; \}/);
   assert.match(js, /function playLoops[\s\S]*prefers-reduced-motion[\s\S]*'playing'/);
 });
+test('a landing side can play our own silent loop, loaded the same way as the tiles, dimmed like a film', () => {
+  const list = [{ id: 'sports', name: 'Sports', film: { loop: 'https://x.y/a.mp4' }, projects: [] }];
+  const html = pageHTML(list, 'landing');
+  const video = html.match(/<video\b[^>]*>/)?.[0];
+  assert.ok(video, 'no video');
+  for (const part of ['muted', 'loop', 'playsinline', 'preload="none"', 'data-src="https://x.y/a.mp4"', 'aria-hidden="true"'])
+    assert.ok(video.includes(part), part);
+  assert.doesNotMatch(html, /<iframe|data-vimeo|\ssrc=|autoplay/);
+  const css = read('../preview/site.css');
+  assert.match(css, /\.column \.film:is\(\[data-vimeo\], \[data-loop\]\)::after/);
+  assert.match(css, /\.film video \{[^}]*object-fit: cover;[^}]*opacity: 0;/);
+  assert.match(css, /\.film video\.on \{ opacity: 1; \}/);
+});
+test('the Sports side of the landing page plays the Boston University Hockey loop', () =>
+  assert.match(sections.find(s => s.id === 'sports').film.loop, /^https:\/\/353hockey\.github\.io\/studio353-homepage\/images\/boston-university-hockey-landing\.mp4$/));
