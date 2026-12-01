@@ -10,9 +10,9 @@ export const sections = [
   {
     id: 'sports', name: 'Sports', film: { vimeo: '1196707346', vertical },
     projects: [
-      { title: 'Montréal Canadiens', client: 'National Hockey League', role: 'Editor', year: 2025, still: '2157960198-f7b15d75042b4dea50f22173763cc6818e54212950cae9b2738144748d179429', vertical, href: 'https://www.instagram.com/p/DIuHXd5R4kL/?hl=en' },
+      { title: 'Montréal Canadiens', client: 'National Hockey League', role: 'Editor', year: 2025, still: '2157960198-f7b15d75042b4dea50f22173763cc6818e54212950cae9b2738144748d179429', vertical, loop: 'https://353hockey.github.io/studio353-homepage/images/montreal-canadiens-loop.mp4', href: 'https://www.instagram.com/p/DIuHXd5R4kL/?hl=en' },
       { title: 'Boston University Hockey', client: 'BU Men’s Hockey', role: 'Editor, Director', year: 2026, still: 'https://353hockey.github.io/studio353-homepage/images/boston-university-hockey-2.jpg', loop: 'https://353hockey.github.io/studio353-homepage/images/boston-university-hockey-loop-2.mp4', href: 'https://vimeo.com/1251476486' },
-      { title: 'Carter Meyer', client: 'BU Men’s Hockey', role: 'Editor', year: 2025, still: '2157945583-81e5277705dda6c7916b3a576a1c360206f4036827fb3f92b424cc46dfc1db90', href: 'https://www.instagram.com/p/DNG1DGLuJoq/' },
+      { title: 'Carter Meyer', client: 'BU Men’s Hockey', role: 'Editor', year: 2025, still: '2157945583-81e5277705dda6c7916b3a576a1c360206f4036827fb3f92b424cc46dfc1db90', loop: 'https://353hockey.github.io/studio353-homepage/images/carter-meyer-loop.mp4', href: 'https://www.instagram.com/p/DNG1DGLuJoq/' },
       { title: 'Lane Hutson', client: 'Quartexx Hockey', role: 'Editor', year: 2026, still: '2162881538-b7c6cc5e28b7c2865dffc1a7485d0508c05fdeb19b94ae5f45cf54b3de598bf0', vertical, href: 'https://www.instagram.com/reels/DYk-JjvhBCS/' },
       { title: 'Jacob Fowler', client: 'Quartexx Hockey', role: 'Editor', year: 2025, still: 'https://353hockey.github.io/studio353-homepage/images/jacob-fowler.jpg', vertical, href: 'https://www.instagram.com/reel/DSpvDtTAJSd/' },
       { title: 'The Closer', client: 'Wareham Gatemen', role: 'DP, Director, Editor', year: 2024, still: '2157952634-3a466803b2105adbea8b49e23cf4a6fd30f02ff01660a402e23fde94145789d1', href: 'https://www.instagram.com/p/C8mqYJDOoAm/?hl=en' },
