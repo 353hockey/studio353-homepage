@@ -65,7 +65,7 @@ test('tileHTML opens https links in a new tab and refuses others', () => {
 test('every piece is a 4:5 tile, whatever the shape of the film', () => {
   for (const p of [project({ vertical: true }), project({ large: true }), project()])
     assert.match(tileHTML(p), /^<li><(a|div) class="card"[^>]*><span class="frame">/);
-  assert.match(read('../preview/site.css'), /\.frame \{ display: block; aspect-ratio: 4 \/ 5; \}/);
+  assert.match(read('../preview/site.css'), /\.frame \{ display: block; aspect-ratio: 4 \/ 5;/);
 });
 test('the hover area is the list item and the moving card is inside it, linked or not', () => {
   assert.match(tileHTML(project()), /^<li><a class="card" /);
@@ -243,4 +243,21 @@ test('the line under a title reads client, role – year', () => {
   assert.match(tileHTML(project({ client: 'Wareham Gatemen', role: 'DP, Director, Editor', year: 2024 })), /<p>Wareham Gatemen, DP, Director, Editor – 2024<\/p>/);
   assert.match(tileHTML(project({ client: 'Nash Pictures', year: 2024 })), /<p>Nash Pictures – 2024<\/p>/);
   assert.match(tileHTML(project({ client: '', role: 'Editor', year: 2025 })), /<p>Editor – 2025<\/p>/);
+});
+test('a piece can have a short silent loop, loaded only when its tile is on screen, over its still', () => {
+  const html = tileHTML(project({ loop: 'https://x.y/a.mp4' }));
+  assert.match(html, /<img [^>]*>/);
+  const video = html.match(/<video\b[^>]*>/)?.[0];
+  assert.ok(video, 'no video');
+  for (const part of ['muted', 'loop', 'playsinline', 'preload="none"', 'data-src="https://x.y/a.mp4"', 'aria-hidden="true"'])
+    assert.ok(video.includes(part), part);
+  assert.doesNotMatch(video, /\ssrc=|autoplay/);
+  assert.doesNotMatch(tileHTML(project({})), /<video/);
+  assert.doesNotMatch(tileHTML(project({ loop: 'http://x.y/a.mp4' })), /<video/);
+});
+test('a loop shows only once it is really playing, and never for people who ask for less motion', () => {
+  const css = read('../preview/site.css'), js = read('../preview/site.js');
+  assert.match(css, /\.frame video \{[^}]*position: absolute;[^}]*opacity: 0;/);
+  assert.match(css, /\.frame video\.on \{ opacity: 1; \}/);
+  assert.match(js, /function playLoops[\s\S]*prefers-reduced-motion[\s\S]*'playing'/);
 });

@@ -34,7 +34,9 @@ h1 { margin: 0; font-size: clamp(28px, 3vw, 46px); line-height: 1.2; letter-spac
 .bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .none { margin: 0; padding: 48px 0; font: italic clamp(24px, 3vw, 40px) var(--serif); }
 .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px 16px; }
-.frame { display: block; aspect-ratio: 4 / 5; }
+.frame { display: block; aspect-ratio: 4 / 5; position: relative; }
+.frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; }
+.frame video.on { opacity: 1; }
 .frame:empty, .frame img { background: var(--blue); }
 .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 h2 { margin: 12px 0 4px; font-size: 19px; line-height: 1.25; letter-spacing: .02em; text-transform: uppercase; }

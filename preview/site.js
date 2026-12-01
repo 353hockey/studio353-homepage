@@ -21,8 +21,11 @@ function stillHTML(p) {
   return `<img alt="" loading="lazy" decoding="async" src="${url(640)}" srcset="${[320, 640, 960, 1280].map(w => `${url(w)} ${w}w`).join(', ')}" sizes="${SIZES[p.vertical ? 'vertical' : 'landscape']}">`;
 }
 
+// A short silent loop over the still. No address until the tile is on screen (playLoops).
+const loopHTML = p => p.loop?.startsWith('https://') ? `<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="${esc(p.loop)}"></video>` : '';
+
 export function tileHTML(p) {
-  const body = `<span class="frame">${stillHTML(p)}</span><h2>${esc(p.title)}</h2><p>${[[p.client, p.role].filter(Boolean).join(', '), p.year].filter(Boolean).map(esc).join(' – ')}</p>`;
+  const body = `<span class="frame">${stillHTML(p)}${loopHTML(p)}</span><h2>${esc(p.title)}</h2><p>${[[p.client, p.role].filter(Boolean).join(', '), p.year].filter(Boolean).map(esc).join(' – ')}</p>`;
   return `<li>${/^https:\/\//.test(p.href) ? `<a class="card" href="${esc(p.href)}" target="_blank" rel="noopener">${body}</a>` : `<div class="card">${body}</div>`}</li>`;
 }
 
@@ -41,11 +44,28 @@ export function pageHTML(list, id) {
       : `<p class="none">${esc(section.name)} projects are on the way.</p>`}</div>`;
 }
 
+// Tile loops load when on screen and pause when off it. The still shows until one is really playing.
+function playLoops(view) {
+  const loops = view.querySelectorAll('video[data-src]');
+  if (!loops.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  const observer = new IntersectionObserver(entries => entries.forEach(({ target: loop, isIntersecting }) => {
+    if (!isIntersecting) { loop.pause(); return; }
+    if (!loop.src) {
+      loop.addEventListener('playing', () => loop.classList.add('on'), { once: true });
+      loop.src = loop.dataset.src;
+    }
+    loop.play().catch(() => {});
+  }), { rootMargin: '10% 0px' });
+  loops.forEach(l => observer.observe(l));
+  return () => observer.disconnect();
+}
+
 // Landing films load near the screen and unload when they leave. Blue shows until one is really playing.
 const VIMEO = 'https://player.vimeo.com';
 function playFilms(view) {
+  const stopLoops = playLoops(view);
   const films = view.querySelectorAll('.film[data-vimeo]');
-  if (!films.length) return () => {};
+  if (!films.length) return stopLoops;
   const observer = new IntersectionObserver(entries => entries.forEach(({ target: film, isIntersecting }) => {
     if (!isIntersecting) { film.innerHTML = ''; return; }
     if (film.firstChild) return;
@@ -63,7 +83,7 @@ function playFilms(view) {
     for (const frame of view.querySelectorAll('iframe')) if (frame.contentWindow === e.source) frame.reveal();
   };
   addEventListener('message', onMessage);
-  return () => { observer.disconnect(); removeEventListener('message', onMessage); };
+  return () => { stopLoops(); observer.disconnect(); removeEventListener('message', onMessage); };
 }
 
 // Full width of the Squarespace section, and the landing page fills what is left below the menu.
