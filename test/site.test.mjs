@@ -345,6 +345,7 @@ test('a draft never goes live: promote refuses while one is in the preview, and 
 test('the numbers are blue with the M or K in black, and the piece name reads larger in its row', () => {
   const css = read('../preview/site.css');
   assert.match(css, /\.stat b i \{ font-style: normal; color: #000; \}/);
-  assert.match(css, /\.spread h2 \{ font-size: clamp\(/);
+  assert.match(css, /\.spread h2 \{ font-size: clamp\([^)]*\); white-space: nowrap; \}/);
+  assert.match(css, /@media \(max-width: 767px\) \{[\s\S]*\.spread h2 \{ white-space: normal; \}/);
   assert.doesNotMatch(css, /\.web \.stat/);
 });
