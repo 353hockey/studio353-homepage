@@ -52,10 +52,11 @@ section.part + section.part { margin-top: 64px; }
 .clip video.on { opacity: 1; }
 .caption { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 16px; align-items: start; }
 .caption .stats { grid-column: 2 / -1; margin: 12px 0 0; padding-left: 3vw; display: flex; flex-wrap: wrap; gap: 8px 56px; }
-.spread h2 { font-size: clamp(20px, 1.8vw, 28px); white-space: nowrap; }
+.spread h2 { white-space: nowrap; }
 .stat { font: italic clamp(18px, 1.5vw, 24px)/1.2 var(--serif); }
-.stat b { display: block; font: 700 clamp(20px, 1.8vw, 28px)/1.25 var(--sans); letter-spacing: -.01em; color: #000; }
+.stat b { display: block; font: 700 19px/1.25 var(--sans); letter-spacing: -.01em; color: #000; }
 .stat b i { font-style: normal; color: var(--blue); }
+.song { font-style: normal; }
 .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 h2 { margin: 12px 0 4px; font-size: 19px; line-height: 1.25; letter-spacing: .02em; text-transform: uppercase; }
 .grid p { margin: 0; font: italic 21px/1.25 var(--serif); }
@@ -82,6 +83,7 @@ h2 { margin: 12px 0 4px; font-size: 19px; line-height: 1.25; letter-spacing: .02
   .caption { grid-template-columns: repeat(2, 1fr); gap: 0 12px; align-items: end; }
   .caption .stats { padding-left: 0; gap: 8px 24px; }
   .spread h2 { white-space: normal; }
+  .stat b { font-size: 16px; }
   h2 { font-size: 16px; }
   .grid p { font-size: 18px; }
 }

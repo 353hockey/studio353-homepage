@@ -33,7 +33,9 @@ const statHTML = s => {
   return `<span class="stat"><b>${esc(digits)}${unit ? `<i>${esc(unit)}</i>` : ''}</b> total ${esc(rest.join(' '))}</span>`;
 };
 const statsHTML = p => (p.stats?.length ? `<p class="stats">${p.stats.map(statHTML).join('')}</p>` : '');
-const creditOf = p => [[p.client, p.role].filter(Boolean).join(', '), p.year].filter(Boolean).map(esc).join(' – ');
+// Under each title: "client, role – year", or for a music video "Song – role – year" with the song upright.
+const creditOf = p => [p.song ? `<span class="song">${esc(p.song)}</span>` : '', esc([p.client, p.role].filter(Boolean).join(', ')), esc(p.year ?? '')]
+  .filter(Boolean).join(' – ');
 const linkTo = (href, inner, cls = '', label = '') => `<a${cls} href="${esc(href)}" target="_blank" rel="noopener"${label}>${inner}</a>`;
 const isLink = href => /^https:\/\//.test(href ?? '');
 

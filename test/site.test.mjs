@@ -304,7 +304,7 @@ test('Music is split into Short Form, then Music Videos, then Concert Videograph
   assert.deepEqual(sections.find(s => s.id === 'music').parts.map(p => p.name), ['Short Form', 'Music Videos', 'Concert Videography']));
 test('Music Videos: Izzy MacArthur, then Ken L’Amour, with the owner’s credits and links; Concert Videography: Fritzleschats', () => {
   const [, videos, concerts] = sections.find(s => s.id === 'music').parts;
-  assert.deepEqual(videos.projects.map(p => [p.title, p.client, p.role, p.year, p.href]), [
+  assert.deepEqual(videos.projects.map(p => [p.title, p.song, p.role, p.year, p.href]), [
     ['Izzy MacArthur', 'Airline Tickets', 'Director, DP, Producer, Editor', 2026, 'https://drive.google.com/file/d/15V5P-ZJQCHLfVIJj9EI3rFsBfKlo6Pw8/view'],
     ['Ken L’Amour', 'I Have Questions', 'Director, DP, Producer, Editor', 2026, 'https://www.youtube.com/watch?v=QxVekb9LenA']]);
   assert.equal(videos.projects[1].still, 'https://353hockey.github.io/studio353-homepage/images/ken-lamour-i-have-questions.jpg');
@@ -313,6 +313,9 @@ test('Music Videos: Izzy MacArthur, then Ken L’Amour, with the owner’s credi
   assert.ok(!videos.projects[0].draft, 'Izzy MacArthur is finished');
   assert.equal(concerts.projects[0].loop, 'https://353hockey.github.io/studio353-homepage/images/fritzleschats.mp4');
   assert.deepEqual(concerts.projects.map(p => [p.title, p.href]), [['Fritzleschats', 'https://www.instagram.com/p/DduRmCEtygI/']]);
+  assert.match(tileHTML(concerts.projects[0]), /<h2>Fritzleschats<\/h2><p>Pet Sounds Music Festival – 2026<\/p>/);
+  assert.ok(!concerts.projects[0].draft);
+  assert.match(tileHTML(videos.projects[0]), /<h2>Izzy MacArthur<\/h2><p><span class="song">Airline Tickets<\/span> – Director, DP, Producer, Editor – 2026<\/p>/);
 });
 test('a part name reads as a heading of its own, not as a project title', () =>
   assert.match(read('../preview/site.css'), /h2\.part \{[^}]*letter-spacing: \.15em;/));
@@ -361,8 +364,10 @@ test('on a computer the five clips sit side by side; the totals read at the name
   assert.match(css, /\.clips \{ display: grid; grid-template-columns: repeat\(5, 1fr\); gap: 16px; \}/);
   assert.match(css, /\.caption \{ display: grid; grid-template-columns: repeat\(4, 1fr\);/);
   assert.match(css, /\.caption \.stats \{ grid-column: 2 \/ -1;/);
-  assert.match(css, /\.spread h2 \{ font-size: clamp\(20px, 1\.8vw, 28px\); white-space: nowrap; \}/);
-  assert.match(css, /\.stat b \{[^}]*font: 700 clamp\(20px, 1\.8vw, 28px\)[^}]*color: #000;/);
+  assert.match(css, /\.spread h2 \{ white-space: nowrap; \}/, 'the name is the same size as every other piece');
+  // The totals stay the same size as the name: 19px, 16px on phones.
+  assert.match(css, /\.stat b \{[^}]*font: 700 19px\/1\.25 var\(--sans\);[^}]*color: #000;/);
+  assert.match(css, /@media \(max-width: 767px\) \{[\s\S]*\.stat b \{ font-size: 16px; \}/);
   assert.match(css, /\.stat b i \{ font-style: normal; color: var\(--blue\); \}/);
 });
 test('on phones the clips are a row to swipe through, with the totals small beside the name, as after the first tap', () => {
@@ -385,3 +390,9 @@ test('Short Form opens with Chance Emerson: five clips, each linked to its own p
     'https://www.instagram.com/reel/DgGjv6Qv-Po/',
     'https://www.instagram.com/reel/De2meNopTdg/']);
 });
+test('a song name reads upright, set off with a dash: Song – roles – year', () => {
+  assert.match(tileHTML(project({ title: 'A', song: 'B & C', role: 'Editor', year: 2026 })), /<p><span class="song">B &amp; C<\/span> – Editor – 2026<\/p>/);
+  assert.match(read('../preview/site.css'), /\.song \{ font-style: normal; \}/);
+});
+test('Boston University Hockey credits Editor, Producer', () =>
+  assert.equal(sections.find(s => s.id === 'sports').projects.find(p => p.title === 'Boston University Hockey').role, 'Editor, Producer'));
