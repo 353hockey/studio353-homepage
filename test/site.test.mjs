@@ -114,10 +114,16 @@ test('every project is complete, so one can be added by editing the list alone',
     for (const p of projects) {
       if (p.draft) { assert.ok(p.title, `${id}: draft without a title`); continue; }
       assert.ok(p.title && Number.isInteger(p.year), `${id}: ${p.title}`);
+      if (p.clips) {
+        // A row of clips: every clip is a loop of ours and links to its own post.
+        assert.ok(p.clips.length >= 1 && p.clips.length <= 5, p.title);
+        for (const c of p.clips) { assert.match(c.loop, /^https:\/\/\S+\.mp4$/, p.title); assert.match(c.href, /^https:\/\//, p.title); }
+        continue;
+      }
       assert.match(p.still, /^(\d+-[0-9a-f]{64}|https:\/\/\S+)$/, p.title);
       assert.match(p.href, /^https:\/\//, p.title);
     }
-    const done = projects.filter(p => !p.draft);
+    const done = projects.filter(p => !p.draft && !p.clips);
     for (const key of ['still', 'href']) assert.equal(new Set(done.map(p => p[key])).size, done.length, `${id}: two projects share a ${key}`);
   }
   assert.ok(sections.find(s => s.id === 'sports').projects.length >= 11);
@@ -358,8 +364,8 @@ test('Short Form opens with Chance Emerson: five clips, each linked to its own p
   assert.equal(p.title, 'Chance Emerson');
   assert.deepEqual(p.stats, ['1.5M+ views', '130K likes']);
   assert.match(tileHTML(p), /<h2>Chance Emerson<\/h2><p>Director, DP, Editor – 2026<\/p>/);
-  assert.equal(p.clips[0].loop, 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-main.mp4');
-  assert.equal(p.clips[1].loop, 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-2.mp4');
+  assert.deepEqual(p.clips.map(c => c.loop.split('/').pop()), ['chance-emerson-main.mp4', 'chance-emerson-2.mp4', 'chance-emerson-3.mp4', 'chance-emerson-4.mp4', 'chance-emerson-5.mp4']);
+  assert.ok(!p.draft, 'finished: no longer a draft');
   assert.deepEqual(p.clips.map(c => c.href), [
     'https://drive.google.com/file/d/1yQXJ8JhwQu_cAcOkLpcNd2Cmz9ppSVQ6/view?usp=sharing',
     'https://www.tiktok.com/@chance__emerson/video/7703615972086762783',

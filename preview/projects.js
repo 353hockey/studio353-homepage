@@ -7,7 +7,7 @@
 // stats: totals shown beside a piece with clips, e.g. ['48M views', '2.1M likes'] (shown as "48M / total views").
 // clips: up to five { loop, href }; the piece takes a whole row: the clips side by side, each linking to its href,
 //   then the name, credit and totals on one line.
-// draft: true while a piece is being tried out; it shows in the preview, and promote.sh refuses to go live.
+// draft: set it to true while a piece is being tried out; it shows in the preview, and promote.sh refuses to go live.
 // vertical: true for 9:16 work (only used to load the right image size).
 const vertical = true;
 
@@ -34,16 +34,14 @@ export const sections = [
     // Two parts, each its own grid, in this order.
     parts: [
       { name: 'Short Form', projects: [
-        // Draft: real totals, links and clips 1–2; stand-in Sports clips for 3–5 until the real ones arrive.
-        // promote.sh refuses drafts.
-        { title: 'Chance Emerson', draft: true, client: '', role: 'Director, DP, Editor', year: 2026, still: '', href: '',
+        { title: 'Chance Emerson', client: '', role: 'Director, DP, Editor', year: 2026,
           stats: ['1.5M+ views', '130K likes'],
           clips: [
             { loop: 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-main.mp4', href: 'https://drive.google.com/file/d/1yQXJ8JhwQu_cAcOkLpcNd2Cmz9ppSVQ6/view?usp=sharing' },
             { loop: 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-2.mp4', href: 'https://www.tiktok.com/@chance__emerson/video/7703615972086762783' },
-            { loop: 'https://353hockey.github.io/studio353-homepage/images/when-the-lights-go-out-loop.mp4', href: 'https://www.tiktok.com/@chance__emerson/video/7706978959753301278' },
-            { loop: 'https://353hockey.github.io/studio353-homepage/images/montreal-canadiens-loop.mp4', href: 'https://www.instagram.com/reel/DgGjv6Qv-Po/' },
-            { loop: 'https://353hockey.github.io/studio353-homepage/images/lane-hutson-2025-loop.mp4', href: 'https://www.instagram.com/reel/De2meNopTdg/' },
+            { loop: 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-3.mp4', href: 'https://www.tiktok.com/@chance__emerson/video/7706978959753301278' },
+            { loop: 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-4.mp4', href: 'https://www.instagram.com/reel/DgGjv6Qv-Po/' },
+            { loop: 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-5.mp4', href: 'https://www.instagram.com/reel/De2meNopTdg/' },
           ] },
       ] },
       { name: 'Music Videos', projects: [] },
