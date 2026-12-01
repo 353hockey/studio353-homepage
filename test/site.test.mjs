@@ -346,9 +346,13 @@ test('a draft never goes live: promote refuses while one is in the preview, and 
   assert.match(read('../promote.sh'), /grep -q 'draft: true' preview\/projects\.js && \{ echo/);
   assert.doesNotMatch(read('../live/projects.js'), /draft: true/);
 });
-test('the numbers are blue with the M or K in black, and the piece name reads larger in its row', () => {
+test('the numbers are black with the M or K in blue, shrinking to the name size on hover, and the piece name reads larger in its row', () => {
   const css = read('../preview/site.css');
-  assert.match(css, /\.stat b i \{ font-style: normal; color: #000; \}/);
+  assert.match(css, /\.stat b \{[^}]*color: #000;/);
+  assert.match(css, /\.stat b i \{ font-style: normal; color: var\(--blue\); \}/);
+  const hover = css.match(/@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\n\}/)[0];
+  assert.match(hover, /\.grid li\.spread\.ready:hover \.stat b \{ font-size: clamp\(20px, 1\.8vw, 28px\); \}/, 'numbers shrink to the name size on hover');
+  assert.match(css, /\.stat b \{[^}]*transition: font-size/);
   assert.match(css, /\.spread h2 \{ font-size: clamp\(20px, 1\.8vw, 28px\); white-space: nowrap; \}/);
   assert.match(css, /@media \(max-width: 767px\) \{[\s\S]*\.spread h2 \{ white-space: normal; \}/);
   assert.doesNotMatch(css, /\.web \.stat/);
