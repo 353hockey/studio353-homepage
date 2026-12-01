@@ -391,3 +391,12 @@ test('the intro has one blue line, under the words', () => {
   assert.doesNotMatch(rule, /border-top/);
   assert.match(rule, /border-bottom: 3px solid var\(--blue\)/);
 });
+test('each of Chance Emerson’s five fan clips links to its own post, in the owner’s order', () => {
+  const p = sections.find(s => s.id === 'music').parts[0].projects[0];
+  assert.deepEqual(p.web.map(c => c.href), [
+    'https://drive.google.com/file/d/1yQXJ8JhwQu_cAcOkLpcNd2Cmz9ppSVQ6/view?usp=sharing',
+    'https://www.tiktok.com/@chance__emerson/video/7703615972086762783',
+    'https://www.tiktok.com/@chance__emerson/video/7706978959753301278',
+    'https://www.instagram.com/reel/DgGjv6Qv-Po/',
+    'https://www.instagram.com/reel/De2meNopTdg/']);
+});
