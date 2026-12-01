@@ -4,9 +4,9 @@
 // still: the project's image. Either its Vimeo thumbnail (i.vimeocdn.com/video/<still>-d_640) or a full https address.
 // To add a project, see README.md.
 // The list order is the page order, set by the owner. Under each title: client, role – year. Every piece shows as a 4:5 tile.
-// stats: totals shown large beside a piece with a web, e.g. ['48M views', '2.1M likes'] (shown as "48M / total views").
-// web: five more clip addresses; the piece takes a whole row, and on hover (desktop) its picture and
-//   numbers go away and the clips fan out to the right.
+// stats: totals shown beside a piece with clips, e.g. ['48M views', '2.1M likes'] (shown as "48M / total views").
+// clips: up to five { loop, href }; the piece takes a whole row: the clips side by side, each linking to its href,
+//   then the name, credit and totals on one line.
 // draft: true while a piece is being tried out; it shows in the preview, and promote.sh refuses to go live.
 // vertical: true for 9:16 work (only used to load the right image size).
 const vertical = true;
@@ -34,12 +34,11 @@ export const sections = [
     // Two parts, each its own grid, in this order.
     parts: [
       { name: 'Short Form', projects: [
-        // Draft: real main clip, totals, links and fan clips 1–2; stand-in Sports clips for fan clips 3–5 until the real ones arrive.
+        // Draft: real totals, links and clips 1–2; stand-in Sports clips for 3–5 until the real ones arrive.
         // promote.sh refuses drafts.
         { title: 'Chance Emerson', draft: true, client: '', role: 'Director, DP, Editor', year: 2026, still: '', href: '',
-          loop: 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-main.mp4',
           stats: ['1.5M+ views', '130K likes'],
-          web: [
+          clips: [
             { loop: 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-main.mp4', href: 'https://drive.google.com/file/d/1yQXJ8JhwQu_cAcOkLpcNd2Cmz9ppSVQ6/view?usp=sharing' },
             { loop: 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-2.mp4', href: 'https://www.tiktok.com/@chance__emerson/video/7703615972086762783' },
             { loop: 'https://353hockey.github.io/studio353-homepage/images/when-the-lights-go-out-loop.mp4', href: 'https://www.tiktok.com/@chance__emerson/video/7706978959753301278' },

@@ -27,33 +27,34 @@ function stillHTML(p) {
 // A short silent loop over the still. No address until the tile is on screen (playLoops).
 const loopHTML = p => p.loop?.startsWith('https://') ? `<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="${esc(p.loop)}"></video>` : '';
 
-// Totals that sell a piece ("48M views"): the number reads large in blue with its M or K in black,
-// and "total views" small underneath.
+// Totals that sell a piece ("48M views"): the number in black with its M or K in blue, "total views" underneath.
 const statHTML = s => {
   const [n, ...rest] = String(s).split(' '), [, digits, unit] = n.match(/^([\d.,]*)(.*)$/);
   return `<span class="stat"><b>${esc(digits)}${unit ? `<i>${esc(unit)}</i>` : ''}</b> total ${esc(rest.join(' '))}</span>`;
 };
 const statsHTML = p => (p.stats?.length ? `<p class="stats">${p.stats.map(statHTML).join('')}</p>` : '');
+const creditOf = p => [[p.client, p.role].filter(Boolean).join(', '), p.year].filter(Boolean).map(esc).join(' – ');
+const linkTo = (href, inner, cls = '', label = '') => `<a${cls} href="${esc(href)}" target="_blank" rel="noopener"${label}>${inner}</a>`;
+const isLink = href => /^https:\/\//.test(href ?? '');
 
-// Web: up to five more clips, each a loop address or { loop, href }. They wait stacked under the piece and fan
-// out to the right across its row (--i is each clip's place). A clip with an https link is its own link.
-const webHTML = p => {
-  const clips = (Array.isArray(p.web) ? p.web : []).map(c => (typeof c === 'string' ? { loop: c } : c ?? {}))
-    .filter(c => String(c.loop).startsWith('https://')).slice(0, 5);
-  if (!clips.length) return '';
-  return `<span class="web">${clips.map((c, i) => {
-    const video = `<video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" data-web-src="${esc(c.loop)}"></video>`;
-    return /^https:\/\//.test(c.href ?? '')
-      ? `<a class="clip" href="${esc(c.href)}" target="_blank" rel="noopener" aria-label="${esc(p.title)}, clip ${i + 1}" style="--i:${i}">${video}</a>`
-      : `<span class="clip" style="--i:${i}">${video}</span>`;
-  }).join('')}</span>`;
-};
+// A piece with clips (Short Form) takes a whole row: up to five clips side by side, each its own link when it has
+// one (loaded on screen by playLoops, like the tiles), then its name, credit and totals on one line.
+function clipsRowHTML(p, clips) {
+  const row = clips.map((c, i) => {
+    const video = `<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="${esc(c.loop)}"></video>`;
+    return isLink(c.href) ? linkTo(c.href, video, ' class="clip"', ` aria-label="${esc(p.title)}, clip ${i + 1}"`)
+      : `<span class="clip">${video}</span>`;
+  }).join('');
+  const name = isLink(p.href) ? linkTo(p.href, esc(p.title)) : esc(p.title);
+  return `<li class="spread"><div class="clips">${row}</div><div class="caption"><div class="who"><h2>${name}</h2><p>${creditOf(p)}</p></div>${statsHTML(p)}</div></li>`;
+}
 
 export function tileHTML(p) {
-  const body = `<span class="frame">${stillHTML(p)}${loopHTML(p)}</span><h2>${esc(p.title)}</h2><p>${[[p.client, p.role].filter(Boolean).join(', '), p.year].filter(Boolean).map(esc).join(' – ')}</p>`;
-  const card = /^https:\/\//.test(p.href) ? `<a class="card" href="${esc(p.href)}" target="_blank" rel="noopener">${body}</a>` : `<div class="card">${body}</div>`;
-  const web = webHTML(p);
-  return web ? `<li class="spread">${card}${statsHTML(p)}${web}</li>` : `<li>${card}</li>`;
+  const clips = (Array.isArray(p.clips) ? p.clips : []).map(c => (typeof c === 'string' ? { loop: c } : c ?? {}))
+    .filter(c => String(c.loop).startsWith('https://')).slice(0, 5);
+  if (clips.length) return clipsRowHTML(p, clips);
+  const body = `<span class="frame">${stillHTML(p)}${loopHTML(p)}</span><h2>${esc(p.title)}</h2><p>${creditOf(p)}</p>`;
+  return `<li>${isLink(p.href) ? linkTo(p.href, body, ' class="card"') : `<div class="card">${body}</div>`}</li>`;
 }
 
 const INTRO = '<header class="intro"><p><span class="name">Alexander Gibian is a</span> NYC based director, videographer and editor.</p></header>';
@@ -74,75 +75,32 @@ export function pageHTML(list, id) {
   return `<div class="work"><div class="bar"><h1 tabindex="-1">${esc(section.name)}</h1><a href="#">Back</a></div>${body}</div>`;
 }
 
-// Tile loops load when on screen and pause when off it. The still shows until one is really playing.
+// Tile and clip loops load when on screen and pause when off it, and show only once really playing.
+// For less motion, tiles keep their still, and each clip in a row shows its first frame without playing.
 function playLoops(view) {
-  const loops = view.querySelectorAll('video[data-src]');
-  if (!loops.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  const all = view.querySelectorAll('video[data-src]');
+  if (!all.length) return () => {};
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const loops = still ? view.querySelectorAll('.clip video[data-src]') : all;
   const observer = new IntersectionObserver(entries => entries.forEach(({ target: loop, isIntersecting }) => {
     if (!isIntersecting) { loop.pause(); return; }
     if (!loop.src) {
-      loop.addEventListener('playing', () => loop.classList.add('on'), { once: true });
+      loop.addEventListener(still ? 'loadeddata' : 'playing', () => loop.classList.add('on'), { once: true });
+      if (still) loop.preload = 'auto';
       loop.src = loop.dataset.src;
     }
-    loop.play().catch(() => {});
+    if (!still) loop.play().catch(() => {});
   }), { rootMargin: '10% 0px' });
   loops.forEach(l => observer.observe(l));
   return () => observer.disconnect();
 }
 
-// Web clips load the first time the piece is hovered, reached by keyboard or tapped, and pause when it closes.
-// The row fans out (class ready) only once every clip has a frame to show. Hover fans it out on a computer;
-// class open does the same for a tap or the keyboard. On a phone the first tap opens the fan instead of following
-// the piece's link, a tap on a clip with a link follows it, and a second tap anywhere else closes it.
-function playWebs(view) {
-  const items = [...view.querySelectorAll('.grid li')].filter(li => li.querySelector('.web'));
-  if (!items.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
-  const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const closers = [];
-  const offs = items.map(li => {
-    const web = li.querySelector('.web'), clips = [...web.querySelectorAll('video')], links = [...web.querySelectorAll('a.clip')];
-    const load = () => {
-      clips.forEach(c => { if (!c.src) c.src = c.dataset.webSrc; c.play().catch(() => {}); });
-      if (li.classList.contains('ready')) return;
-      Promise.all(clips.map(c => c.readyState >= 2 || new Promise(done => c.addEventListener('loadeddata', done, { once: true }))))
-        .then(() => li.classList.add('ready'));
-    };
-    const pause = () => { if (!li.classList.contains('open')) clips.forEach(c => c.pause()); };
-    const open = () => { li.classList.add('open'); load(); };
-    const close = () => { li.classList.remove('open'); pause(); };
-    const tap = e => {
-      if (links.some(a => a.contains(e.target))) return;
-      if (!hover) { e.preventDefault(); li.classList.contains('open') ? close() : open(); }
-    };
-    const blur = e => { if (!li.contains(e.relatedTarget)) close(); };
-    closers.push(e => { if (!li.contains(e.target)) close(); });
-    li.addEventListener('click', tap);
-    if (hover) {
-      li.addEventListener('pointerenter', load);
-      li.addEventListener('pointerleave', pause);
-      li.addEventListener('focusin', open);
-      li.addEventListener('focusout', blur);
-    }
-    return () => {
-      li.removeEventListener('click', tap);
-      li.removeEventListener('pointerenter', load);
-      li.removeEventListener('pointerleave', pause);
-      li.removeEventListener('focusin', open);
-      li.removeEventListener('focusout', blur);
-      close();
-    };
-  });
-  const closeOthers = e => closers.forEach(c => c(e));
-  view.addEventListener('click', closeOthers);
-  return () => { view.removeEventListener('click', closeOthers); offs.forEach(off => off()); };
-}
-
 // Landing films load near the screen and unload when they leave. Blue shows until one is really playing.
 const VIMEO = 'https://player.vimeo.com';
 function playFilms(view) {
-  const stopLoops = playLoops(view), stopWebs = playWebs(view);
+  const stopLoops = playLoops(view);
   const films = view.querySelectorAll('.film[data-vimeo]');
-  if (!films.length) return () => { stopLoops(); stopWebs(); };
+  if (!films.length) return stopLoops;
   const observer = new IntersectionObserver(entries => entries.forEach(({ target: film, isIntersecting }) => {
     if (!isIntersecting) { film.innerHTML = ''; return; }
     if (film.firstChild) return;
@@ -160,7 +118,7 @@ function playFilms(view) {
     for (const frame of view.querySelectorAll('iframe')) if (frame.contentWindow === e.source) frame.reveal();
   };
   addEventListener('message', onMessage);
-  return () => { stopLoops(); stopWebs(); observer.disconnect(); removeEventListener('message', onMessage); };
+  return () => { stopLoops(); observer.disconnect(); removeEventListener('message', onMessage); };
 }
 
 // Full width of the Squarespace section, and the landing page fills what is left below the menu.

@@ -259,7 +259,7 @@ test('a piece can have a short silent loop, loaded only when its tile is on scre
   assert.doesNotMatch(tileHTML(project({})), /<video/);
   assert.doesNotMatch(tileHTML(project({ loop: 'http://x.y/a.mp4' })), /<video/);
 });
-test('a loop shows only once it is really playing, and never for people who ask for less motion', () => {
+test('a loop shows only once it is really playing', () => {
   const css = read('../preview/site.css'), js = read('../preview/site.js');
   assert.match(css, /\.frame video \{[^}]*position: absolute;[^}]*opacity: 0;/);
   assert.match(css, /\.frame video\.on \{ opacity: 1; \}/);
@@ -298,102 +298,69 @@ test('Music is split into Short Form, then Music Videos', () =>
   assert.deepEqual(sections.find(s => s.id === 'music').parts.map(p => p.name), ['Short Form', 'Music Videos']));
 test('a part name reads as a heading of its own, not as a project title', () =>
   assert.match(read('../preview/site.css'), /h2\.part \{[^}]*letter-spacing: \.15em;/));
-const WEB = ['https://x.y/1.mp4', 'https://x.y/2.mp4', 'https://x.y/3.mp4', 'https://x.y/4.mp4', 'https://x.y/5.mp4'];
-test('a piece with a web takes a whole row: the piece, its numbers, then five clips ready to fan out to the right', () => {
-  const html = tileHTML(project({ loop: 'https://x.y/a.mp4', stats: ['48M views', '2.1M likes', '900 shares'], web: [{ loop: WEB[0], href: 'https://tiktok.com/1' }, ...WEB.slice(1, 4), { loop: WEB[4], stat: '12M views' }] }));
-  assert.match(html, /^<li class="spread"><a class="card" /);
-  assert.match(html, /<p class="stats"><span class="stat"><b>48<i>M<\/i><\/b> total views<\/span><span class="stat"><b>2\.1<i>M<\/i><\/b> total likes<\/span><span class="stat"><b>900<\/b> total shares<\/span><\/p>/);
-  const web = html.match(/<span class="web">[\s\S]*<\/span><\/li>$/)?.[0] ?? '';
-  // Each small clip is its own link when it has one, opening in a new tab; the videos themselves are decoration.
-  assert.match(web, /^<span class="web"><a class="clip" href="https:\/\/tiktok\.com\/1" target="_blank" rel="noopener" aria-label="A, clip 1" style="--i:0"><video [^>]*aria-hidden="true"/);
-  assert.match(web, /<span class="clip" style="--i:1"><video /);
-  assert.doesNotMatch(tileHTML(project({ web: [{ loop: WEB[0], href: 'javascript:alert(1)' }] })), /javascript:|<a class="clip"/);
-  assert.equal(web.match(/<video\b/g)?.length, 5);
-  for (const url of WEB) assert.ok(web.includes(`data-web-src="${url}"`), url);
-  assert.deepEqual([...web.matchAll(/--i:(\d)/g)].map(m => +m[1]), [0, 1, 2, 3, 4]);
-  assert.doesNotMatch(web, /class="stat"/, 'no numbers under the small clips');
-  assert.doesNotMatch(web, /\sdata-src=|\ssrc=|autoplay|<line/);
-  assert.doesNotMatch(tileHTML(project({})), /class="(web|spread|stats)"/);
-  assert.doesNotMatch(tileHTML(project({ web: WEB })), /class="stats"/);
-});
-test('the web clips load only when a pointer hovers, a keyboard reaches or a finger taps the piece, never for people who ask for less motion', () => {
-  const js = read('../preview/site.js');
-  assert.match(js, /function playWebs[\s\S]*prefers-reduced-motion[\s\S]*pointerenter[\s\S]*pointerleave/);
-  // Phones: the first tap opens the fan instead of following the piece's link; a tap on a clip follows that clip's link;
-  // a tap anywhere else closes it. Keyboards open it on focus.
-  // Only a clip with its own link takes the tap; a second tap anywhere else on the piece closes the fan.
-  assert.match(js, /if \(links\.some\(a => a\.contains\(e\.target\)\)\) return;/);
-  assert.match(js, /e\.preventDefault\(\); li\.classList\.contains\('open'\) \? close\(\) : open\(\);/);
-  assert.match(js, /view\.addEventListener\('click', closeOthers\)/);
-  assert.match(js, /addEventListener\('focusin', open\)/);
-  assert.match(js, /stopWebs\(\)/);
-});
-test('on hover the base picture and its numbers go away completely and the clips fan out to the right, on a real pointer, once ready', () => {
-  const css = read('../preview/site.css');
-  const hover = css.match(/@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\n\}/)[0];
-  assert.match(hover, /\.grid li\.spread\.ready:hover \.frame \{ opacity: 0; \}/);
-  // The numbers stay, and slide down level with the name (translate, so nothing below moves).
-  assert.match(hover, /\.grid li\.spread\.ready:hover \.stats \{ translate: 0 calc\(var\(--f\) \/ 2 \+ 12px \+ var\(--h\) \/ 2\); \}/);
-  assert.match(css, /\.spread \.stats \{[^}]*align-self: start; margin-top: calc\(var\(--f\) \/ 2 - var\(--h\) \/ 2\);[^}]*transition: translate/);
-  assert.match(read('../preview/site.js'), /li\.classList\.add\('ready'\)/);
-  assert.match(hover, /\.grid li\.ready:hover \.clip \{ left: calc\(var\(--i\) \* \(\(100% - 64px\) \/ 5 \+ 16px\)\); opacity: 1; pointer-events: auto; \}/);
-  // Opened by a tap or the keyboard: the same fan, outside the hover-only block.
-  const outside = css.replace(hover, '');
-  assert.match(outside, /\.grid li\.spread\.ready\.open \.frame \{ opacity: 0; \}/);
-  assert.match(outside, /\.grid li\.ready\.open \.clip \{ left: calc\(var\(--i\) \* \(\(100% - 64px\) \/ 5 \+ 16px\)\); opacity: 1; pointer-events: auto; \}/);
-  assert.match(css, /\.web \{[^}]*pointer-events: none;/);
-  assert.match(css, /\.web \.clip \{[^}]*left: 0;[^}]*opacity: 0;/);
-  assert.match(css, /\.spread \.card \{ --lift: none; \}/);
-});
-test('the numbers read large beside the piece, on phones too', () => {
-  const css = read('../preview/site.css');
-  assert.match(css, /\.grid li\.spread \{ grid-column: 1 \/ -1;[^}]*grid-template-columns: repeat\(4, 1fr\);/);
-  assert.match(css, /\.spread \.stats \{ grid-column: 2 \/ -1;/);
-  assert.match(css, /\.stat b \{[^}]*font: 700 clamp\(/);
-  assert.match(css, /@media \(max-width: 767px\) \{[\s\S]*\.grid li\.spread \{ grid-template-columns: repeat\(2, 1fr\); --cols: 2; \}/);
-});
-test('Short Form opens with Chance Emerson, a web of five clips', () => {
-  const p = sections.find(s => s.id === 'music').parts[0].projects[0];
-  assert.equal(p.title, 'Chance Emerson');
-  assert.match(tileHTML(p), /<h2>Chance Emerson<\/h2><p>Director, DP, Editor – 2026<\/p>/);
-  assert.equal(p.web.length, 5);
-});
 test('a draft never goes live: promote refuses while one is in the preview, and live has none', () => {
   assert.match(read('../promote.sh'), /grep -q 'draft: true' preview\/projects\.js && \{ echo/);
   assert.doesNotMatch(read('../live/projects.js'), /draft: true/);
-});
-test('the numbers are black with the M or K in blue, shrinking to the name size on hover, and the piece name reads larger in its row', () => {
-  const css = read('../preview/site.css');
-  assert.match(css, /\.stat b \{[^}]*color: #000;/);
-  assert.match(css, /\.stat b i \{ font-style: normal; color: var\(--blue\); \}/);
-  const hover = css.match(/@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\n\}/)[0];
-  assert.match(hover, /\.grid li\.spread\.ready:hover \.stat b \{ font-size: clamp\(20px, 1\.8vw, 28px\); \}/, 'numbers shrink to the name size on hover');
-  assert.match(css, /\.stat b \{[^}]*transition: font-size/);
-  assert.match(css, /\.spread h2 \{ font-size: clamp\(20px, 1\.8vw, 28px\); white-space: nowrap; \}/);
-  assert.match(css, /@media \(max-width: 767px\) \{[\s\S]*\.spread h2 \{ white-space: normal; \}/);
-  assert.doesNotMatch(css, /\.web \.stat/);
 });
 test('the Music side of the landing page plays the music portfolio loop', () =>
   assert.equal(sections.find(s => s.id === 'music').film?.loop, 'https://353hockey.github.io/studio353-homepage/images/music-landing.mp4'));
 test('the two sides of the landing page meet with no line between them', () =>
   assert.match(read('../preview/site.css'), /\.split \{[^}]*gap: 0;/));
-test('on phones the opened fan is a row of clips as tall as the piece, to swipe through, with the numbers small at the bottom', () => {
-  const phone = read('../preview/site.css').match(/@media \(max-width: 767px\) \{[\s\S]*?\n\}/)[0];
-  assert.match(phone, /\.spread \.web \{ height: var\(--f\); overflow-x: auto;/);
-  assert.match(phone, /\.web \.clip \{ width: calc\(var\(--f\) \* \.8\); \}/);
-  assert.match(phone, /\.grid li\.ready\.open \.clip \{ left: calc\(var\(--i\) \* \(var\(--f\) \* \.8 \+ 12px\)\); \}/);
-  assert.match(phone, /\.grid li\.open \.web \{ pointer-events: auto; \}/);
-  assert.match(phone, /\.grid li\.spread\.ready\.open \.stats \{ align-self: end; translate: none; \}/);
-  assert.doesNotMatch(phone, /\.stats \{[^}]*opacity: 0/);
-});
 test('the intro has one blue line, under the words', () => {
   const rule = read('../preview/site.css').match(/\.intro p \{[^}]*\}/)[0];
   assert.doesNotMatch(rule, /border-top/);
   assert.match(rule, /border-bottom: 3px solid var\(--blue\)/);
 });
-test('each of Chance Emerson’s five fan clips links to its own post, in the owner’s order', () => {
+const CLIPS = ['https://x.y/1.mp4', 'https://x.y/2.mp4', 'https://x.y/3.mp4', 'https://x.y/4.mp4', 'https://x.y/5.mp4'];
+test('a piece with clips takes a whole row: its clips side by side, each its own link, then name, credit and totals on one line', () => {
+  const html = tileHTML(project({ title: 'A', role: 'Editor', href: '', stats: ['48M views', '2.1M likes', '900 shares'],
+    clips: [{ loop: CLIPS[0], href: 'https://tiktok.com/1' }, ...CLIPS.slice(1)] }));
+  assert.match(html, /^<li class="spread"><div class="clips">/);
+  assert.match(html, /<a class="clip" href="https:\/\/tiktok\.com\/1" target="_blank" rel="noopener" aria-label="A, clip 1"><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="https:\/\/x\.y\/1\.mp4"><\/video><\/a>/);
+  assert.match(html, /<span class="clip"><video [^>]*data-src="https:\/\/x\.y\/2\.mp4"><\/video><\/span>/);
+  assert.equal(html.match(/<video\b/g).length, 5);
+  assert.match(html, /<div class="caption"><div class="who"><h2>A<\/h2><p>Editor – 2026<\/p><\/div><p class="stats"><span class="stat"><b>48<i>M<\/i><\/b> total views<\/span><span class="stat"><b>2\.1<i>M<\/i><\/b> total likes<\/span><span class="stat"><b>900<\/b> total shares<\/span><\/p><\/div><\/li>$/);
+  assert.doesNotMatch(html, /class="(frame|card|web)"|\ssrc=|autoplay/);
+  assert.doesNotMatch(tileHTML(project({ clips: [{ loop: CLIPS[0], href: 'javascript:alert(1)' }] })), /javascript:|<a class="clip"/);
+  assert.match(tileHTML(project({ title: 'A', href: 'https://x.y/a', clips: CLIPS })), /<h2><a href="https:\/\/x\.y\/a" target="_blank" rel="noopener">A<\/a><\/h2>/);
+  assert.doesNotMatch(tileHTML(project({})), /class="(clips|spread|stats)"/);
+});
+test('the row is fixed: no hover or tap fan is left in the code', () => {
+  assert.doesNotMatch(read('../preview/site.js'), /playWebs|pointerenter|focusin|webHTML/);
+  assert.doesNotMatch(read('../preview/site.css'), /\.web\b|\.open\b|\.ready\b/);
+});
+test('clips load when on screen and pause when off it, like the tiles; for less motion each shows its first frame, still', () => {
+  const js = read('../preview/site.js');
+  assert.match(js, /const still = matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches;/);
+  assert.match(js, /still \? view\.querySelectorAll\('\.clip video\[data-src\]'\) : all/);
+  assert.match(js, /if \(!still\) loop\.play\(\)/);
+  const css = read('../preview/site.css');
+  assert.match(css, /\.clip video \{[^}]*opacity: 0;/);
+  assert.match(css, /\.clip video\.on \{ opacity: 1; \}/);
+});
+test('on a computer the five clips sit side by side; the totals read at the name size, black with a blue M or K', () => {
+  const css = read('../preview/site.css');
+  assert.match(css, /\.clips \{ display: grid; grid-template-columns: repeat\(5, 1fr\); gap: 16px; \}/);
+  assert.match(css, /\.caption \{ display: grid; grid-template-columns: repeat\(4, 1fr\);/);
+  assert.match(css, /\.caption \.stats \{ grid-column: 2 \/ -1;/);
+  assert.match(css, /\.spread h2 \{ font-size: clamp\(20px, 1\.8vw, 28px\); white-space: nowrap; \}/);
+  assert.match(css, /\.stat b \{[^}]*font: 700 clamp\(20px, 1\.8vw, 28px\)[^}]*color: #000;/);
+  assert.match(css, /\.stat b i \{ font-style: normal; color: var\(--blue\); \}/);
+});
+test('on phones the clips are a row to swipe through, with the totals small beside the name, as after the first tap', () => {
+  const phone = read('../preview/site.css').match(/@media \(max-width: 767px\) \{[\s\S]*?\n\}/)[0];
+  assert.match(phone, /\.clips \{ display: flex; overflow-x: auto;/);
+  assert.match(phone, /\.clip \{ flex: 0 0 calc\(\(100% - 24px\) \/ 2\.2\); \}/);
+  assert.match(phone, /\.caption \{ grid-template-columns: repeat\(2, 1fr\); gap: 0 12px; align-items: end; \}/);
+});
+test('Short Form opens with Chance Emerson: five clips, each linked to its own post in the owner’s order', () => {
   const p = sections.find(s => s.id === 'music').parts[0].projects[0];
-  assert.deepEqual(p.web.map(c => c.href), [
+  assert.equal(p.title, 'Chance Emerson');
+  assert.deepEqual(p.stats, ['1.5M+ views', '130K likes']);
+  assert.match(tileHTML(p), /<h2>Chance Emerson<\/h2><p>Director, DP, Editor – 2026<\/p>/);
+  assert.equal(p.clips[0].loop, 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-main.mp4');
+  assert.equal(p.clips[1].loop, 'https://353hockey.github.io/studio353-homepage/images/chance-emerson-2.mp4');
+  assert.deepEqual(p.clips.map(c => c.href), [
     'https://drive.google.com/file/d/1yQXJ8JhwQu_cAcOkLpcNd2Cmz9ppSVQ6/view?usp=sharing',
     'https://www.tiktok.com/@chance__emerson/video/7703615972086762783',
     'https://www.tiktok.com/@chance__emerson/video/7706978959753301278',
