@@ -35,13 +35,18 @@ const statHTML = s => {
 };
 const statsHTML = p => (p.stats?.length ? `<p class="stats">${p.stats.map(statHTML).join('')}</p>` : '');
 
-// Web: up to five more clips, each a loop address (or { loop }). They wait stacked under the piece
-// and fan out to the right across its row on hover (--i is each clip's place in the row).
+// Web: up to five more clips, each a loop address or { loop, href }. They wait stacked under the piece and fan
+// out to the right across its row (--i is each clip's place). A clip with an https link is its own link.
 const webHTML = p => {
   const clips = (Array.isArray(p.web) ? p.web : []).map(c => (typeof c === 'string' ? { loop: c } : c ?? {}))
     .filter(c => String(c.loop).startsWith('https://')).slice(0, 5);
   if (!clips.length) return '';
-  return `<span class="web" aria-hidden="true">${clips.map((c, i) => `<span class="clip" style="--i:${i}"><video muted loop playsinline preload="none" tabindex="-1" data-web-src="${esc(c.loop)}"></video></span>`).join('')}</span>`;
+  return `<span class="web">${clips.map((c, i) => {
+    const video = `<video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" data-web-src="${esc(c.loop)}"></video>`;
+    return /^https:\/\//.test(c.href ?? '')
+      ? `<a class="clip" href="${esc(c.href)}" target="_blank" rel="noopener" aria-label="${esc(p.title)}, clip ${i + 1}" style="--i:${i}">${video}</a>`
+      : `<span class="clip" style="--i:${i}">${video}</span>`;
+  }).join('')}</span>`;
 };
 
 export function tileHTML(p) {
@@ -85,25 +90,51 @@ function playLoops(view) {
   return () => observer.disconnect();
 }
 
-// Web clips load the first time a pointer rests on their piece, play while it stays, and pause when it leaves.
-// The row fans out (class ready) only once every clip has a frame to show. Touch screens keep the plain loop.
+// Web clips load the first time the piece is hovered, reached by keyboard or tapped, and pause when it closes.
+// The row fans out (class ready) only once every clip has a frame to show. Hover fans it out on a computer;
+// class open does the same for a tap or the keyboard. On a phone the first tap opens the fan instead of following
+// the piece's link, a tap on a clip follows that clip's own link, and a tap anywhere else closes it.
 function playWebs(view) {
   const items = [...view.querySelectorAll('.grid li')].filter(li => li.querySelector('.web'));
-  if (!items.length || matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return () => {};
+  if (!items.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const closers = [];
   const offs = items.map(li => {
     const web = li.querySelector('.web'), clips = [...web.querySelectorAll('video')];
-    const enter = () => {
+    const load = () => {
       clips.forEach(c => { if (!c.src) c.src = c.dataset.webSrc; c.play().catch(() => {}); });
       if (li.classList.contains('ready')) return;
       Promise.all(clips.map(c => c.readyState >= 2 || new Promise(done => c.addEventListener('loadeddata', done, { once: true }))))
         .then(() => li.classList.add('ready'));
     };
-    const leave = () => clips.forEach(c => c.pause());
-    li.addEventListener('pointerenter', enter);
-    li.addEventListener('pointerleave', leave);
-    return () => { li.removeEventListener('pointerenter', enter); li.removeEventListener('pointerleave', leave); leave(); };
+    const pause = () => { if (!li.classList.contains('open')) clips.forEach(c => c.pause()); };
+    const open = () => { li.classList.add('open'); load(); };
+    const close = () => { li.classList.remove('open'); pause(); };
+    const tap = e => {
+      if (web.contains(e.target)) return;
+      if (!hover) { e.preventDefault(); li.classList.contains('open') ? close() : open(); }
+    };
+    const blur = e => { if (!li.contains(e.relatedTarget)) close(); };
+    closers.push(e => { if (!li.contains(e.target)) close(); });
+    li.addEventListener('click', tap);
+    if (hover) {
+      li.addEventListener('pointerenter', load);
+      li.addEventListener('pointerleave', pause);
+      li.addEventListener('focusin', open);
+      li.addEventListener('focusout', blur);
+    }
+    return () => {
+      li.removeEventListener('click', tap);
+      li.removeEventListener('pointerenter', load);
+      li.removeEventListener('pointerleave', pause);
+      li.removeEventListener('focusin', open);
+      li.removeEventListener('focusout', blur);
+      close();
+    };
   });
-  return () => offs.forEach(off => off());
+  const closeOthers = e => closers.forEach(c => c(e));
+  view.addEventListener('click', closeOthers);
+  return () => { view.removeEventListener('click', closeOthers); offs.forEach(off => off()); };
 }
 
 // Landing films load near the screen and unload when they leave. Blue shows until one is really playing.
