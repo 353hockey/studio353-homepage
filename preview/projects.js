@@ -34,11 +34,11 @@ export const sections = [
     // Two parts, each its own grid, in this order.
     parts: [
       { name: 'Short Form', projects: [
-        // Draft: stand-in Sports clips and placeholder numbers (00) to try the layout. Real clips, numbers and link to come.
+        // Draft: real totals; stand-in Sports clips for the main and the five. Real clips and links to come.
         // promote.sh refuses drafts.
         { title: 'Chance Emerson', draft: true, client: '', role: 'Director, DP, Editor', year: 2026, still: '', href: '',
           loop: 'https://353hockey.github.io/studio353-homepage/images/boston-celtics-loop-2.mp4',
-          stats: ['00M views', '00M likes', '00K shares'],
+          stats: ['1.5M+ views', '130K likes'],
           web: [
             'https://353hockey.github.io/studio353-homepage/images/carter-meyer-loop.mp4',
             'https://353hockey.github.io/studio353-homepage/images/the-closer-loop.mp4',
