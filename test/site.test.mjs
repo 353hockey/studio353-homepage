@@ -305,7 +305,7 @@ test('Music is split into Short Form, then Music Videos, then Concert Videograph
 test('Music Videos: Izzy MacArthur, then Ken L’Amour, with the owner’s credits and links; Concert Videography: Fritzleschats', () => {
   const [, videos, concerts] = sections.find(s => s.id === 'music').parts;
   assert.deepEqual(videos.projects.map(p => [p.title, p.song, p.role, p.year, p.href]), [
-    ['Izzy MacArthur', 'Airline Tickets', 'Director, DP, Producer, Editor', 2026, 'https://drive.google.com/file/d/15V5P-ZJQCHLfVIJj9EI3rFsBfKlo6Pw8/view'],
+    ['Izzy MacArthur', 'Airline Tickets', 'Director, DP, Producer, Editor', 2026, 'https://www.youtube.com/watch?v=TUd33sYBM3c'],
     ['Ken L’Amour', 'I Have Questions', 'Director, DP, Producer, Editor', 2026, 'https://www.youtube.com/watch?v=QxVekb9LenA']]);
   assert.equal(videos.projects[1].still, 'https://353hockey.github.io/studio353-homepage/images/ken-lamour-i-have-questions.jpg');
   assert.deepEqual(videos.projects.map(p => [p.still, p.loop].map(u => u.split('/').pop())), [

@@ -45,7 +45,7 @@ export const sections = [
           ] },
       ] },
       { name: 'Music Videos', projects: [
-        { title: 'Izzy MacArthur', song: 'Airline Tickets', role: 'Director, DP, Producer, Editor', year: 2026, still: 'https://353hockey.github.io/studio353-homepage/images/izzy-macarthur-airline-tickets.jpg', loop: 'https://353hockey.github.io/studio353-homepage/images/izzy-macarthur-airline-tickets.mp4', href: 'https://drive.google.com/file/d/15V5P-ZJQCHLfVIJj9EI3rFsBfKlo6Pw8/view' },
+        { title: 'Izzy MacArthur', song: 'Airline Tickets', role: 'Director, DP, Producer, Editor', year: 2026, still: 'https://353hockey.github.io/studio353-homepage/images/izzy-macarthur-airline-tickets.jpg', loop: 'https://353hockey.github.io/studio353-homepage/images/izzy-macarthur-airline-tickets.mp4', href: 'https://www.youtube.com/watch?v=TUd33sYBM3c' },
         { title: 'Ken L’Amour', song: 'I Have Questions', role: 'Director, DP, Producer, Editor', year: 2026, still: 'https://353hockey.github.io/studio353-homepage/images/ken-lamour-i-have-questions.jpg', loop: 'https://353hockey.github.io/studio353-homepage/images/ken-lamour-loop.mp4', href: 'https://www.youtube.com/watch?v=QxVekb9LenA' },
       ] },
       { name: 'Concert Videography', projects: [
